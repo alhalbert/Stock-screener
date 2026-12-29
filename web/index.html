@@ -112,7 +112,7 @@ function test(){
   <h2>Do higher scores earn more?</h2><div class="card"><table><tr><th>Score group</th><th>Next month vs average</th></tr>${["Lowest 20%","Low","Middle","High","Highest 20%"].map((l,i)=>`<tr><td>${l}</td><td>${b.quintiles[i]>0?"+":""}${b.quintiles[i].toFixed(2)}%</td></tr>`).join("")}</table></div>
   <p class="soft" style="margin-top:12px">Tested: ${esc(b.tested.join(", "))}. ${day(b.dates[0])} to ${day(b.dates.at(-1))}. About ${pct(b.turnover)} of the portfolio was replaced each year, and taxes aren't included. Companies that failed or left the index are missing, which flatters the strategy and the average stock.</p>`}
 function track(){
-  if(!D.track.length)return`<div class="note info">Nothing saved yet. The first picks are saved at the next update.</div>`;
+  if(!D.track.length)return`<div class="note info">${D.sec?"Nothing saved yet. The first picks are saved at the next update.":"Picks are saved here once SEC filings are on, so the record uses the full scoring method."}</div>`;
   return`<p class="soft" style="margin-bottom:12px">The first All portfolio of each month is saved and never changed. This is the fairest test. Give it a year or more.</p><div class="card">${[...D.track].reverse().map(t=>{const d=t.mine-t.spy;return`<div class="row"><span><b>${day(t.date)}</b><span class="soft cut">${t.days?t.days+" days held":"Just saved"}</span></span><span class="r"><b>${pct(t.mine,1,1)}</b><span class="soft cut">S&amp;P 500 fund ${pct(t.spy,1,1)}</span>${t.days?`<span class="soft cut">${Math.abs(d)<.0005?"Even":pct(Math.abs(d),1)+(d>0?" ahead":" behind")}</span>`:""}</span></div>`}).join("")}</div>`}
 
 // Line chart with a finger-friendly readout above it

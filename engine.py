@@ -685,7 +685,7 @@ def backtest(prices: pd.DataFrame, universe: pd.DataFrame, weights: dict, rules:
         rand *= growth
 
         if stop - start >= 10:   # skip a stub final month
-            ics.append(s[elig].corr(fwd, method="spearman"))
+            ics.append(s[elig].rank().corr(fwd.rank()))   # rank correlation
             q = pd.qcut(s[elig].rank(method="first"), 5, labels=False)
             buckets.append(((fwd - fwd.mean()) * 100).groupby(q).mean())
         history.append({"date": asof, "holdings": ", ".join(w.index)})

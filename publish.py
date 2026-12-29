@@ -114,7 +114,7 @@ def main():
         table = E.build_table(uni, px, facts, weights, chosen, outlook)
         fit = E.fit_rules(rules, len(table))
         port = E.build_portfolio(table, px, fit)
-        if key == "all":
+        if key == "all" and use_sec:      # only record picks made with the full recipe
             keep_picks(port, asof)
         view = {"label": label, "choices": len(table), "holdings": [[t, w] for t, w in port["weight"].items()],
                 "cash": max(0.0, 1 - port["weight"].sum())}
