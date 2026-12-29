@@ -156,6 +156,17 @@ def main():
     print(f"Done: {len(companies)} companies, prices to {asof:%Y-%m-%d}, {len(text) / 1e6:.1f} MB")
     for n in notes:
         print("Note:", n)
+    for v in views.values():
+        b = v.get("backtest")
+        print(f"\n[{v['label']}] {b['text'] if b else v['backtest_error']}")
+        if b:
+            print(f"  {b['dates'][0]} to {b['dates'][-1]}, tested {', '.join(b['tested'])}, beat {b['random']:.0f}% of random")
+            for name, s in b["stats"].items():
+                print(f"  {name}: {s['Yearly return']:.1%} a year, worst drop {s['Worst drop']:.0%}")
+            for name, d in b["versus"].items():
+                print(f"  vs {name}: {d['extra_per_year']:+.1%}, t {d['t_stat']:.1f}, "
+                      f"halves {d['first_half']:+.1%} / {d['second_half']:+.1%}")
+        print("  Holds:", ", ".join(f"{t} {w:.1%}" for t, w in v["holdings"]))
 
 
 def keep_picks(port, asof):
