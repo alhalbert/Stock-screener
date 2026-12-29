@@ -1,0 +1,39 @@
+applies_to,growth_pct,basis,source,published,years,link,note
+Energy,1.7,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,"Mining, quarrying, and oil and gas"
+Utilities,2.5,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Utilities
+Financials,1.8,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Finance and insurance
+Real Estate,1.9,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/industries-large-grow-output.htm,Real estate
+Communication Services,3.2,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Information
+Application Software,4.0,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/industries-large-grow-output.htm,Software publishers
+Systems Software,4.0,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/industries-large-grow-output.htm,Software publishers
+IT Consulting & Other Services,3.4,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/industries-large-grow-output.htm,Computer systems design
+Internet Services & Infrastructure,4.2,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/industries-large-grow-output.htm,"Computing infrastructure, data processing, web hosting"
+Health Care Facilities,2.8,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/industries-large-grow-output.htm,Hospitals (private)
+Health Care Services,3.1,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Healthcare and social assistance (private)
+Consumer Staples Merchandise Retail,2.6,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Retail trade
+Food Retail,2.6,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Retail trade
+Broadline Retail,2.6,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Retail trade
+Home Improvement Retail,2.6,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Retail trade
+Apparel Retail,2.6,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Retail trade
+Other Specialty Retail,2.6,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Retail trade
+Automotive Retail,2.6,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Retail trade
+Restaurants,2.3,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Accommodation and food services
+"Hotels, Resorts & Cruise Lines",2.3,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Accommodation and food services
+Rail Transportation,2.2,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Transportation and warehousing
+Air Freight & Logistics,2.2,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Transportation and warehousing
+Cargo Ground Transportation,2.2,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Transportation and warehousing
+Passenger Airlines,2.2,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Transportation and warehousing
+Trading Companies & Distributors,2.4,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Wholesale trade
+Health Care Distributors,2.4,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Wholesale trade
+Food Distributors,2.4,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Wholesale trade
+Distributors,2.4,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Wholesale trade
+Homebuilding,1.2,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Construction
+Construction & Engineering,1.2,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Construction
+Industrial Machinery & Supplies & Components,1.5,real,BLS,2026-09-01,2025-35,https://www.bls.gov/emp/tables/output-by-major-industry-sector.htm,Manufacturing (all)
+Semiconductors,8.6,nominal,PwC,2025-09-03,to 2030,https://www.pwc.com/gx/en/industries/technology/semiconductor-and-beyond.html,Global semiconductor market
+Semiconductor Materials & Equipment,8.6,nominal,PwC,2025-09-03,to 2030,https://www.pwc.com/gx/en/industries/technology/semiconductor-and-beyond.html,"Uses PwC's chip market forecast, not one for equipment"
+Movies & Entertainment,3.4,nominal,PwC,2026-06-22,2025-30,https://www.pwc.com/gx/en/industries/tmt/media/outlook/insights-and-perspectives.html,Global entertainment and media overall
+Broadcasting,3.4,nominal,PwC,2026-06-22,2025-30,https://www.pwc.com/gx/en/industries/tmt/media/outlook/insights-and-perspectives.html,Global entertainment and media overall
+Publishing,3.4,nominal,PwC,2026-06-22,2025-30,https://www.pwc.com/gx/en/industries/tmt/media/outlook/insights-and-perspectives.html,Global entertainment and media overall
+Advertising,5.6,nominal,PwC,2026-06-22,2025-30,https://www.pwc.com/gx/en/news-room/press-releases/2026/pwc-2026-global-entertainment-media-outlook.html,Global advertising revenue
+Interactive Media & Services,7.2,nominal,PwC,2026-06-22,2025-30,https://www.pwc.com/gx/en/news-room/press-releases/2026/pwc-2026-global-entertainment-media-outlook.html,Global internet advertising

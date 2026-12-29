@@ -1,0 +1,11 @@
+{
+  "weights": {
+    "Momentum": 30, "Quality": 25, "Value": 20, "Growth": 15, "Stability": 10,
+    "Industry trend": 15, "Outside forecasts": 5
+  },
+  "number_of_stocks": 22,
+  "most_in_one_stock_percent": 8,
+  "most_in_one_sector_percent": 20,
+  "years_of_history": 10,
+  "trading_cost_basis_points": 10
+}
