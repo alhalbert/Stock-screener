@@ -8,8 +8,10 @@ RULES, written before seeing any results
    winner has the best worst-case t-stat against (a) SPY and (b) holding the same
    universe with no stock picking.
 4. Run that winner once on 2020 onward. Adopt it only if it beats both there after costs
-   AND no more than 10% of shuffled versions do as well. Call the edge "proven" only if
-   both t-stats there are also 2 or more.
+   AND both t-stats there are 2 or more AND no more than 5% of shuffled versions do as
+   well. (Tightened after tests on pure noise, before any real result was seen: a looser
+   rule adopted noise in 2 of 3 trials. The shuffle test ignores trading costs, because
+   shuffled versions trade far more and would lose for that reason alone.)
 5. Report everything, including failures.
 """
 import json
@@ -204,7 +206,7 @@ def luck(months, scores, style, window, actual, tries=200):
     wins = 0
     for _ in range(tries):
         fake = [s.groupby(m["sector"]).transform(lambda x: rng.permutation(x.to_numpy())) for m, s in use]
-        r = simulate([m for m, _ in use], fake, style)
+        r = simulate([m for m, _ in use], fake, style, cost=0)
         wins += (1 + r["mine"]).prod() - 1 >= actual
     return wins / tries
 
@@ -231,15 +233,14 @@ def run(px, close, splits, uni, filings, events, insiders, tries=200):
     print(f"\nCHOSEN on 2014-2019 alone: {best[0]} + {best[1]}")
     win = judge(sims[best], CHECK)
     now = judge(sims["current", "22 stocks"], CHECK)
-    rb = sims[best].loc[CHECK[0]:]
+    rb = simulate(months, scores[best[0]], best[1], cost=0).loc[CHECK[0]:]
     p = luck(months, scores[best[0]], best[1], CHECK, (1 + rb["mine"]).prod() - 1, tries)
-    adopt = win["mine"] > win["spy"] and win["mine"] > win["peer"] and p <= 0.10
-    proven = adopt and min(win["t_peer"], win["t_spy"]) >= 2
+    adopt = win["mine"] > win["spy"] and win["mine"] > win["peer"] and p <= 0.05 and min(win["t_peer"], win["t_spy"]) >= 2
     print("FINAL CHECK 2020 onward, winner:", {k: round(float(v), 3) for k, v in win.items()},
           "turnover", round(sims[best].attrs["turnover"], 2))
     print("FINAL CHECK 2020 onward, current app:", {k: round(float(v), 3) for k, v in now.items()})
     print(f"Monte Carlo: {p:.0%} of {tries} shuffled versions did as well or better")
-    print("ADOPT" if adopt else "DO NOT ADOPT", "under rule 4;", "PROVEN" if proven else "NOT PROVEN")
+    print("ADOPT" if adopt else "DO NOT ADOPT", "under rule 4")
     rest = pd.DataFrame({k: judge(v, CHECK) for k, v in sims.items()}).T
     print("\nFOR THE RECORD, all combinations from 2020 (not used to choose)\n" + rest.round(3).to_string())
     print("\nSignals the 'proven so far' method was using at the end:", next((m["good"] for m in reversed(months) if "good" in m), []))
