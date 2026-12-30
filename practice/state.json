@@ -1,0 +1,150 @@
+{
+ "started": "2026-12-30",
+ "last": "2026-12-30",
+ "decided": "2026-12-30",
+ "cash": 10000.0,
+ "positions": {},
+ "orders": [
+  {
+   "side": "buy",
+   "t": "NUE",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Materials, strongest on price trend and growth. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "PSX",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Energy, strongest on industry trend and price trend. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "SPG",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Real Estate, strongest on price trend and stability. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "YUM",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Consumer Discretionary, strongest on quality and stability. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "EXPD",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Industrials, strongest on price trend and growth. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "EVRG",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Utilities, strongest on stability and price trend. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "V",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Financials, strongest on quality and price trend. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "REGN",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Health Care, strongest on price trend and quality. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "MO",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Consumer Staples, strongest on quality and value. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "NTAP",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Information Technology, strongest on industry trend and price trend. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "META",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Communication Services, strongest on forecasts and growth. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "APA",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Energy, strongest on value and price trend. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "HAS",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Consumer Discretionary, strongest on price trend and growth. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "TRV",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Financials, strongest on stability and price trend. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "ALL",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Financials, strongest on value and price trend. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "EG",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Financials, strongest on value and stability. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "HST",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Real Estate, strongest on value and price trend. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "KO",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Consumer Staples, strongest on stability and price trend. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "TGT",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Consumer Staples, strongest on price trend and value. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "FAST",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Industrials, strongest on stability and quality. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "HPQ",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Information Technology, strongest on value and industry trend. Its price is rising and it has no warning signs."
+  },
+  {
+   "side": "buy",
+   "t": "LMT",
+   "kind": "score",
+   "why": "Its score is in the top 10% of Industrials, strongest on price trend and value. Its price is rising and it has no warning signs."
+  }
+ ],
+ "blocked": {},
+ "trades": [],
+ "history": [
+  [
+   "2026-12-30",
+   10000.0,
+   10000.0
+  ]
+ ]
+}
