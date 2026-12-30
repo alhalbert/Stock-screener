@@ -34,6 +34,17 @@ Once SEC filings are on, the first portfolio of each month is saved in `saved_pi
 If an update fails, the phone keeps showing the last good one. Yahoo sometimes blocks
 shared servers like GitHub's; if a run fails for that reason, run it again later.
 
+## The practice portfolio
+
+The Practice tab trades $10,000 of pretend money by fixed rules, with a reason for each
+trade. It never places real trades. Orders are decided after one close and filled at the
+next, with costs. Change the thresholds under `practice_rules` in `settings.json`.
+Its records are in `practice/`. Delete that folder to start over.
+
+`research/trading_rules.py` tested the rules. The sell threshold was chosen on 2011-2019
+only. Trading less helped then (14.2% a year, SPY 13.1%) but not from 2020 (7.9%, SPY
+14.0%), so it is not a proven edge.
+
 ## What was tried to beat the market
 
 `research/experiment.py` tested 27 signals and 15 strategies, including SEC news events,
@@ -43,7 +54,8 @@ before seeing results: choose on 2014-2019, then check the winner once from 2020
 was left alone. To repeat it: **Actions > Research experiment > Run workflow**. The years
 from 2020 have now been looked at, so a new idea needs fresh data to be a fair test.
 
-`news_log/` records headline tone daily so it can be tested when there's enough history.
+`news_log/` and `estimates_log/` record headline tone and analyst forecast changes daily,
+so they can be tested when there's enough history.
 
 ## Run it on a computer
 

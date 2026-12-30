@@ -14,10 +14,12 @@ import pandas as pd
 
 import edgar as G
 import engine as E
+import estimates as A
 import headlines as H
 import industry as I
 import montecarlo as M
 import signals as S
+import trader as T
 
 SITE = E.HERE / "site"
 VIEWS = {"all": ("All", [E.SP, E.NDX, E.DOW]), "sp": ("S&P 500", [E.SP]),
@@ -52,6 +54,28 @@ def settings() -> tuple[dict, E.Rules, int, float]:
     rules = E.Rules(int(s["number_of_stocks"]), s["most_in_one_stock_percent"] / 100,
                     s["most_in_one_sector_percent"] / 100)
     return weights, rules, int(s["years_of_history"]), float(s["trading_cost_basis_points"])
+
+
+def practice_limits() -> T.Limits:
+    s = json.loads((E.HERE / "settings.json").read_text(encoding="utf-8")).get("practice_rules", {})
+    try:
+        lim = T.Limits(**s)
+    except TypeError as exc:
+        sys.exit(f"Check practice_rules in settings.json. {exc}")
+    if not (0 <= lim.sell_rank < lim.buy_rank <= 100 and lim.shock_ratio > 1 and lim.shock_fall < 0
+            and lim.news_count >= 1 and lim.news_tone < 0 and lim.news_fall <= 0):
+        sys.exit("Check practice_rules in settings.json: sell_rank must be below buy_rank, and the falls negative.")
+    return lim
+
+
+PLAIN = {"Momentum": "price trend", "Quality": "quality", "Value": "value", "Growth": "growth", "Stability": "stability",
+         "Industry trend": "industry trend", "Outside forecasts": "forecasts"}
+
+
+def why_buy(r) -> str:
+    best = sorted(((r[g], n) for g, n in PLAIN.items() if g in r and pd.notna(r[g])), reverse=True)[:2]
+    return (f"Its score is in the top 10% of {r['sector']}, strongest on {' and '.join(n for _, n in best)}. "
+            "Its price is rising and it has no warning signs.")
 
 
 def log(fraction, text):
@@ -111,7 +135,7 @@ def main():
         "spark": [float(f"{v:.4g}") if v == v else None for v in weekly[t]],
     } for t, r in full.iterrows()]
 
-    events, moves = {}, {}
+    events, moves, severe, news = {}, {}, {}, {}
     if use_sec:
         try:
             since = f"{asof - pd.Timedelta(days=365):%Y-%m-%d}"
@@ -120,6 +144,8 @@ def main():
             moves = S.reaction_table(ev, px).drop_duplicates("ticker", keep="last").set_index("ticker")
             for t, d in ev[ev["day"] > asof - pd.Timedelta(days=180)].iloc[::-1].groupby("ticker"):
                 events[t] = [[f"{x.day:%Y-%m-%d}", x.kind, x.what] for x in d.head(6).itertuples()]
+            late = ev[ev["what"].isin(T.SEVERE) & (ev["day"] > asof - pd.Timedelta(days=30))]
+            severe = dict(zip(late["ticker"], late["what"]))
             for c in companies:
                 c["ev"] = events.get(c["t"], [])
                 c["cik"] = int(ciks[c["t"]]) if c["t"] in ciks else None
@@ -133,6 +159,20 @@ def main():
         record_news(news)
     except Exception as exc:
         notes.append(f"Headlines couldn't be loaded today. {exc}")
+    try:
+        est = A.load(full.index, log)
+        for c in companies:
+            c["est"] = est.get(c["t"])
+        record("estimates_log", pd.DataFrame([{"day": E._today(), "ticker": t, **x} for t, x in est.items()]))
+    except Exception as exc:
+        notes.append(f"Analyst forecasts couldn't be loaded today. {exc}")
+
+    limits = practice_limits()
+    state = T.update(px, full, severe, news, limits, why_buy, T.load_state())
+    T.save_state(state)
+    says = T.signals(px, full, severe, news, limits, state)
+    for c in companies:
+        c["sig"] = says[c["t"]]
 
     views = {}
     for key, (label, markets) in VIEWS.items():
@@ -172,6 +212,10 @@ def main():
         "medians": {s: [d[m].median() for m in metrics] for s, d in full.groupby("sector")},
         "companies": companies, "views": views, "industries": industries,
         "forecasts": outlook.astype(object).where(outlook.notna(), None).to_dict("records"),
+        "practice": {"started": state["started"], "decided": state["decided"], "cash": state["cash"],
+                     "positions": [[t, x["value"], x["cost"], x["since"]] for t, x in state["positions"].items()],
+                     "orders": state["orders"], "trades": state["trades"][-60:], "count": len(state["trades"]),
+                     "history": state["history"], "limits": T.describe(limits)},
         "typical": I.TYPICAL, "average_return": M.AVERAGE_RETURN,
         "research": json.loads((E.HERE / "research" / "results.json").read_text(encoding="utf-8")),
         "track": track.rename(columns={"Saved on": "date", "Days": "days", "Your picks": "mine",
@@ -186,6 +230,12 @@ def main():
     print(f"Done: {len(companies)} companies, prices to {asof:%Y-%m-%d}, {len(text) / 1e6:.1f} MB")
     for n in notes:
         print("Note:", n)
+    print("Practice portfolio:", round(state["history"][-1][1], 2), "SPY", round(state["history"][-1][2], 2),
+          "| holding", len(state["positions"]), "| signals", pd.Series([x["s"] for x in says.values()]).value_counts().to_dict())
+    for o in state["orders"]:
+        print("  next close:", o["side"], o["t"], "-", o["why"])
+    for t in [t for t, x in says.items() if x["s"] == "avoid"][:15]:
+        print("  avoid:", t, "-", says[t]["why"])
     if len(track):
         print(track.to_string(index=False))
     for v in views.values():
@@ -204,16 +254,24 @@ def main():
 def record_news(news):
     """One line per company per day, so headline tone can be tested once there's enough history."""
     day = E._today()
-    folder = E.HERE / "news_log"
-    folder.mkdir(exist_ok=True)
-    path = folder / f"{day[:7]}.csv"
     rows = pd.DataFrame([(day, t, len(x), sum(i["tone"] for i in x)) for t, x in news.items() if x],
                         columns=["day", "ticker", "headlines", "tone"])
+    record("news_log", rows)
+
+
+def record(folder, rows):
+    """Add today's rows to this month's file, replacing any from an earlier run today."""
+    if rows.empty:
+        return
+    day = E._today()
+    path = E.HERE / folder / f"{day[:7]}.csv"
+    path.parent.mkdir(exist_ok=True)
+    today = len(rows)
     if path.exists():
-        old = pd.read_csv(path, keep_default_na=False)
+        old = pd.read_csv(path, keep_default_na=False, na_values={"d30": [""], "d90": [""], "up": [""], "down": [""]})
         rows = pd.concat([old[old["day"] != day], rows])
-    rows.to_csv(path, index=False)
-    print(f"Recorded headline tone for {len(rows[rows['day'] == day])} companies")
+    rows.to_csv(path, index=False, float_format="%.5g")
+    print(f"{folder}: recorded {today} companies")
 
 
 def keep_picks(port, asof):

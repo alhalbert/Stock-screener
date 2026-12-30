@@ -47,7 +47,7 @@ th{color:var(--soft);font-weight:600}tr:first-child>*{border-top:0}td:first-chil
 svg{display:block;width:100%;touch-action:pan-y}svg text{fill:var(--soft);font-size:12px}
 .legend{display:flex;flex-direction:column;gap:3px;font-size:14px;margin-bottom:8px}.legend div{display:flex;gap:8px;align-items:center}.legend i{width:14px;height:3px;border-radius:2px;flex:none}.legend b{margin-left:auto}
 nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;max-width:128px;min-height:60px;font-size:12px;font-weight:600;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button{flex:1;min-width:0;max-width:128px;min-height:60px;font-size:12px;font-weight:600;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav button[aria-current]{color:var(--act)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:90dvh;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#0008}dialog .in{padding:0 16px calc(28px + env(safe-area-inset-bottom))}
@@ -57,7 +57,7 @@ dialog p,dialog li{margin-bottom:10px}dialog ul{padding-left:20px}a{color:var(--
 summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;cursor:pointer;padding:8px 14px;list-style:none}
 summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;flex:none}
 details[open]>summary::after{transform:rotate(-135deg);margin-top:4px}details[open]>summary{border-bottom:1px solid var(--line)}
-.fold{margin-top:10px}.chips{display:flex;gap:8px;margin:10px 0}.chips button{min-height:44px;padding:0 14px;border-radius:22px;background:var(--fill);font-weight:600;font-size:15px}
+.fold{margin-top:10px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips button{min-height:44px;padding:0 14px;border-radius:22px;background:var(--fill);font-weight:600;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--act);color:var(--bg)}
 .go{display:flex;justify-content:space-between;align-items:center;gap:10px}.go::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-right:4px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.three>div{padding:14px 4px}.three>div+div{border-left:1px solid var(--line)}.three b{display:block;font-size:18px}
@@ -75,10 +75,10 @@ const ok=x=>x!==null&&x!==undefined,pct=(x,d=0,sign)=>ok(x)?(sign&&x>0?"+":"")+(
 const usd=(x,d=0)=>"$"+x.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const day=s=>new Date(s+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 const store={get(k,d){try{return localStorage.getItem("ss-"+k)??d}catch{return d}},set(k,v){try{localStorage.setItem("ss-"+k,v)}catch{}}};
-const TABS={picks:["Picks","M4 6h16M4 12h16M4 18h10"],all:["Companies","M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M21 21l-5-5"],ind:["Industries","M5 20V10M12 20V4M19 20v-7"],test:["Results","M3 17l6-6 4 4 8-9"]};
+const TABS={picks:["Picks","M4 6h16M4 12h16M4 18h10"],sim:["Practice","M4 8h13l-4-4M20 16H7l4 4"],all:["Companies","M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M21 21l-5-5"],ind:["Industries","M5 20V10M12 20V4M19 20v-7"],test:["Results","M3 17l6-6 4 4 8-9"]};
 let D,by={},live=location.hash==="#track",tab=live?"test":TABS[location.hash.slice(1)]?location.hash.slice(1):"picks",view=store.get("view","all"),amount=+store.get("amount",10000)||10000;
 let share=store.get("share","100");if(!["100","75","50","25"].includes(share))share="100";
-let q="",sector="",flag="",shown=40,allPicks=false,allInd=false,group="industry",lastFocus;
+let q="",sector="",flag="",shown=40,allPicks=false,allInd=false,allBuys=false,group="industry",lastFocus;
 const views=()=>`<div class="seg" role="group" aria-label="Where to pick from">${Object.entries(D.views).map(([k,v])=>`<button data-view="${k}" aria-pressed="${k===view}">${esc(v.label)}</button>`).join("")}</div>`;
 const opened=new Set(),fold=(id,title,body)=>`<div class="card fold"><details data-fold="${id}"${opened.has(id)?" open":""}><summary>${title}</summary>${body}</details></div>`;
 const mine=()=>{try{return JSON.parse(store.get("mine","[]"))}catch{return[]}};
@@ -119,10 +119,10 @@ const holds=v=>(share==="100"?"":`<div class="row"><span><b>${esc(FUND[v.fund])}
 function companies(){
   const secs=[...new Set(D.companies.map(c=>c.s))].sort();
   return`<input id="q" type="search" placeholder="Search by name or ticker" aria-label="Search by name or ticker" autocomplete="off" autocorrect="off" value="${esc(q)}">
-  <div class="chips" role="group" aria-label="Show">${[["","All"],["Flagged","Top 10%"],["mine","My list"]].map(([k,l])=>`<button data-flag="${k}" aria-pressed="${k===flag}">${l}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Show">${[["","All"],["Flagged","Top 10%"],["buy","Buy rules"],["mine","My list"]].map(([k,l])=>`<button data-flag="${k}" aria-pressed="${k===flag}">${l}</button>`).join("")}</div>
   <select id="sec" aria-label="Sector" style="margin-bottom:10px"><option value="">All sectors</option>${secs.map(x=>`<option${x===sector?" selected":""}>${esc(x)}</option>`).join("")}</select><div id="list">${list()}</div>`}
 function list(){
-  const s=q.trim().toLowerCase(),my=mine(),r=D.companies.filter(c=>(!sector||c.s===sector)&&(!flag||(flag==="mine"?my.includes(c.t):c.flag===flag))&&(!s||c.t.toLowerCase().startsWith(s)||c.n.toLowerCase().includes(s)));
+  const s=q.trim().toLowerCase(),my=mine(),r=D.companies.filter(c=>(!sector||c.s===sector)&&(!flag||(flag==="mine"?my.includes(c.t):flag==="buy"?["buy","ready"].includes(c.sig?.s)||(c.sig?.s==="hold"&&c.sig.rank>=D.practice.limits.buy_rank):c.flag===flag))&&(!s||c.t.toLowerCase().startsWith(s)||c.n.toLowerCase().includes(s)));
   if(!r.length)return flag==="mine"&&!my.length?`<div class="note info"><b>Your list is empty</b>Open any company and tap “Add to my list” to keep an eye on it. The list stays on this phone.</div>`:`<p class="soft pad">No companies match. Try a different search or filter.</p>`;
   return`<p class="soft" style="margin-bottom:8px">${r.length} ${r.length===1?"company":"companies"}, best score first. 50 is average for its sector.</p><div class="card">${r.slice(0,shown).map(c=>`<button class="row" data-co="${esc(c.t)}"><span><b class="cut">${esc(c.n)}</b><span class="soft cut">${esc(c.t)} · ${esc(c.s)}</span></span><span class="r"><b>${Math.round(c.score)}</b><span class="soft cut">${word(c.score)}</span></span></button>`).join("")}</div>${r.length>shown?`<button class="more" data-more>Show more</button>`:""}`}
 function industries(){const a=D.industries[group],n=allInd?a.length:12;
@@ -151,6 +151,23 @@ function track(){
   if(!D.track.length)return seg()+`<div class="note info">${D.sec?"Nothing saved yet. The first picks are saved at the next update.":"Picks are saved here once SEC filings are on, so the record uses the full scoring method."}</div>`;
   return seg()+`<p class="soft" style="margin-bottom:12px">Each month's first picks are locked in here, then compared with the S&amp;P 500 fund. This is the fairest test, but give it a year or more.</p><div class="card">${[...D.track].reverse().map(t=>{const d=t.mine-t.spy;return`<div class="row"><span><b>Picks from ${day(t.date)}</b><span class="soft cut">${t.days?t.days+(t.days===1?" day":" days")+" so far":"Just saved"}</span></span><span class="r">${t.days?`<b>${Math.abs(d)<.0005?"Even":pct(Math.abs(d),1)+(d>0?" ahead":" behind")}</b><span class="soft cut">Picks ${pct(t.mine,1,1)} · Fund ${pct(t.spy,1,1)}</span>`:""}</span></div>`}).join("")}</div>`}
 
+const SIG={buy:["Buying at the next close","good"],sell:["Selling at the next close","poor"],hold:["Holding","good"],ready:["Meets the buying rules","good"],wait:["Not a buy right now","info"],avoid:["Avoid for now","poor"]};
+const money=x=>(x<0?"-":"")+usd(Math.abs(x));
+function sim(){const P=D.practice,L=P.limits,h=P.history,[,v,f]=h.at(-1),st=L.start,d=v/st-f/st,row=o=>`<button class="row" data-co="${esc(o.t)}"><span><b>${o.side==="buy"?"Buy":"Sell"} ${esc(by[o.t]?.n||o.t)}</b><span class="soft" style="display:block">${esc(o.why)}</span></span><span></span></button>`;
+  const pos=P.positions.map(([t,x,c,s])=>({t,x,g:x/c-1,s})).sort((a,b)=>b.x-a.x),sells=P.orders.filter(o=>o.side==="sell"),buys=P.orders.filter(o=>o.side==="buy");
+  return`<div class="note info"><b>Pretend money, real prices</b>This starts with ${usd(st)} and trades by fixed rules. It never places real trades.</div>
+  <div class="card"><div class="three"><div><span class="soft">Practice</span><b>${usd(v)}</b></div><div><span class="soft">S&amp;P 500 fund</span><b>${usd(f)}</b></div><div><span class="soft">Difference</span><b>${Math.abs(d)<.0005?"Even":pct(d,1,1)}</b></div></div></div>
+  <p class="soft" style="margin-top:8px">Since ${day(P.started)}. Give it a year or more before judging.</p>
+  ${h.length>5?`<div class="card pad fold"><div id="simchart"></div></div>`:""}
+  <h2>Next trades</h2>${P.orders.length?`<p class="soft" style="margin-bottom:8px">Decided ${day(P.decided)}. Filled at the next closing price.</p><div class="card">${sells.map(row).join("")}${buys.slice(0,allBuys?99:5).map(row).join("")}${buys.length>5&&!allBuys?`<button class="more" style="border-top:1px solid var(--line)" data-allbuys>Show all ${buys.length} buys</button>`:""}</div>`:`<div class="note info">No trades needed. Nothing it holds has hit a selling rule.</div>`}
+  ${pos.length?`<h2>Holding now</h2><div class="card">${pos.map(p=>`<button class="row" data-co="${esc(p.t)}"><span><b class="cut">${esc(by[p.t]?.n||p.t)}</b><span class="soft cut">${esc(p.t)} · since ${day(p.s)}</span></span><span class="r"><b>${usd(p.x)}</b><span class="soft cut">${pct(p.g,1,1)}</span></span></button>`).join("")}<div class="row"><span><b>Cash</b></span><b>${usd(P.cash)}</b></div></div>`:""}
+  <h2>More</h2>${P.trades.length?fold("trades",`Past trades (${P.count})`,[...P.trades].reverse().map(t=>`<div class="row"><span><b>${t.side==="buy"?"Bought":"Sold"} ${esc(by[t.t]?.n||t.t)}</b><span class="soft" style="display:block">${esc(t.why)}</span></span><span class="r"><b>${usd(t.amount)}</b><span class="soft cut">${ok(t.gain)?pct(t.gain,1,1)+" · ":""}${day(t.day).replace(/, \d+$/,"")}</span></span></div>`).join("")):""}
+  ${fold("rules","When it buys and sells",`<div class="pad"><p><b>It buys when</b></p><ul><li>The score is in the top ${100-L.buy_rank}% of its sector</li><li>The price is above its 200-day average</li><li>No selling rule applies, and there's an open place (${L.slots} in all)</li></ul><p><b>It sells when any of these happens</b></p><ul><li><b>Score:</b> it falls out of the top ${100-L.sell_rank}% of its sector</li><li><b>Risk:</b> downward swings reach ${L.shock_ratio} times normal and it trails the market by ${Math.round(-L.shock_fall*100)} points in a month</li><li><b>News:</b> at least ${L.news_count} headlines in a week, bad ones outnumber good by ${-L.news_tone} or more, and it trails the market by ${Math.round(-L.news_fall*100)} points</li><li><b>SEC report:</b> it says a financial report will be late, or past statements can't be relied on</li></ul><p class="soft" style="margin:0">After a risk, news or SEC sale, it waits ${L.cooldown_days} days before buying back.</p></div>`)}
+  ${fold("ruletest","Do these rules work?",`<div class="pad"><p>Not proven. On 2011 to 2019, selling less often made 14.2% a year against 13.1% for the S&amp;P 500 fund. From 2020 it made 7.9% against 14.0%.</p><p>Adding the risk rule cost 0.4 points a year in the first period and added 5 in the second, so it may just be luck.</p><p class="soft" style="margin:0">The headline rule can't be tested on the past, because there's no free headline history. Its tone check is a simple word count and can be wrong.</p></div>`)}`}
+function checks(c){const g=c.sig,L=D.practice.limits;if(!g)return"";const top=Math.max(1,Math.round(100-g.rank+.5)),R=[["Score rank in its sector",`Top ${top}%`,`Buy at top ${100-L.buy_rank}%, sell below top ${100-L.sell_rank}%`],["Downward swings",ok(g.swing)?g.swing.toFixed(1)+"x normal":"n/a",`Warning at ${L.shock_ratio}x`],["Against the market, past month",ok(g.month)?pct(g.month,0,1):"n/a",`Warning at ${Math.round(L.shock_fall*100)}%, if swings are high too`]];
+  return fold("checks","Buy and sell checks",R.map(x=>`<div class="row"><span>${x[0]}<span class="soft" style="display:block">${x[2]}</span></span><b>${x[1]}</b></div>`).join(""))}
+function analysts(c){const e=c.est;if(!e||!ok(e.d30))return"";const n=[ok(e.up)&&e.up+" raised",ok(e.down)&&e.down+" cut"].filter(Boolean).join(", ");return`<h2>Analyst forecasts</h2><div class="card"><div class="row"><span>Next year's profit forecast<span class="soft cut">Change in 30 days${n?" · "+n:""}</span></span><b>${pct(e.d30,1,1)}</b></div>${ok(e.d90)?`<div class="row"><span>Change in 90 days</span><b>${pct(e.d90,1,1)}</b></div>`:""}</div><p class="soft" style="margin-top:8px">Not part of the score yet. The app is recording these so they can be tested.</p>`}
+
 // Line chart with a finger-friendly readout above it
 function chart(el,dates,series,fmt,h=210){
   const W=Math.max(260,el.clientWidth),R=46,B=22,all=series.flatMap(s=>s.v).filter(ok);let lo=Math.min(...all),hi=Math.max(...all);
@@ -175,30 +192,30 @@ function company(t){
   open(`<div class="top"><div style="min-width:0"><b style="font-size:20px" class="cut">${esc(c.n)}</b><span class="soft">${esc(c.t)} · ${esc(c.i||c.s)}</span></div><button class="round" data-close aria-label="Close">✕</button></div>
   <div class="pair"><div><div class="big">${Math.round(c.score)}</div><span class="soft">Score out of 100</span></div><div><div class="big">${ok(c.price)?usd(c.price,2):"n/a"}</div><span class="soft">Close, ${day(D.asof)}</span></div></div>
   <button class="star" data-star="${esc(t)}" aria-pressed="${mine().includes(t)}">${mine().includes(t)?"★ On my list":"☆ Add to my list"}</button>
-  <div class="note info">${why(c)}</div>${c.warn?`<div class="note mixed"><b>Watch out</b>${esc(c.warn)}</div>`:""}
+  ${c.sig?`<div class="note ${SIG[c.sig.s][1]}"><b>${SIG[c.sig.s][0]}</b>${esc(c.sig.why)}<span class="soft" style="display:block;color:inherit;opacity:.85;margin-top:4px">From the practice rules, not advice.</span></div>`:""}  <div class="note info">${why(c)}</div>${c.warn?`<div class="note mixed"><b>Watch out</b>${esc(c.warn)}</div>`:""}
   <div class="card pad"><div id="spark"></div></div><h2>How it scored</h2><p class="soft" style="margin-bottom:8px">Compared with others in ${esc(c.s)}. 50 is average.</p><div class="card pad" style="padding-top:5px;padding-bottom:5px">${D.groups.map((g,i)=>`<div class="grp"><div class="bar"><span>${esc(ASK[g]?.[0]||g)}</span><span class="track">${ok(c.g[i])?`<i style="width:${c.g[i]}%"></i>`:""}</span><span>${ok(c.g[i])?Math.round(c.g[i]):"–"}</span></div><span class="soft">${ok(c.g[i])?ASK[g]?.[1]||"":"No data"}</span></div>`).join("")}</div>
-  ${happened(c)}
-  <h2>More</h2>${fold("nums","Key numbers",`<table><tr><th></th><th>${esc(c.t)}</th><th>Typical in sector</th></tr>${D.metrics.map((k,i)=>LABEL[k]?`<tr><td>${LABEL[k][0]}</td><td>${f(k,c.m[i])}</td><td>${f(k,med[i])}</td></tr>`:"").join("")}</table>${c.filed?`<p class="soft pad" style="margin:0">From the SEC report filed ${day(c.filed)}.</p>`:""}`)}`);
+  ${analysts(c)}${happened(c)}
+  <h2>More</h2>${checks(c)}${fold("nums","Key numbers",`<table><tr><th></th><th>${esc(c.t)}</th><th>Typical in sector</th></tr>${D.metrics.map((k,i)=>LABEL[k]?`<tr><td>${LABEL[k][0]}</td><td>${f(k,c.m[i])}</td><td>${f(k,med[i])}</td></tr>`:"").join("")}</table>${c.filed?`<p class="soft pad" style="margin:0">From the SEC report filed ${day(c.filed)}.</p>`:""}`)}`);
   chart($("#spark"),null,[{name:"Price, adjusted for dividends",v:c.spark,c:"--blue"}],v=>usd(v,2),170)}
 function why(c){const a=D.groups.map((g,i)=>[(ASK[g]?.[0]||g).toLowerCase(),c.g[i]]).filter(x=>ok(x[1])).sort((x,y)=>y[1]-x[1]),up=a.filter(x=>x[1]>=60).slice(0,2),dn=a.filter(x=>x[1]<=40).slice(-2).reverse(),j=l=>l.map(x=>x[0]).join(" and ");
   return`<b>${word(c.score)} for its sector${c.flag?` (${TAG[c.flag].toLowerCase()})`:""}</b>${up.length?`Stands out for ${esc(j(up))}. `:"Nothing stands out. "}${dn.length?`Weaker on ${esc(j(dn))}.`:""}`}
 function happened(c){const ev=c.ev||[],nw=c.news||[],T={1:"Positive wording","-1":"Negative wording",0:""};let h="";
   if(ev.length||c.move)h+=`<h2>Company events</h2><div class="card">${c.move?`<div class="row"><span>Stock's reaction to latest results<span class="soft cut">Compared with the market, ${day(c.move[0])}</span></span><b>${pct(c.move[1],1,1)}</b></div>`:""}${ev.map(e=>`<div class="row"><span>${e[1]==="trouble"?"⚠ ":""}${esc(e[2])}</span><span class="soft">${day(e[0])}</span></div>`).join("")}${c.cik?`<a class="row" style="font-weight:600" href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${+c.cik}&type=8-K" target="_blank" rel="noopener">Read the reports on SEC.gov</a>`:""}</div>`;
   if(nw.length)h+=`<h2>In the news</h2><div class="card">${nw.map(n=>`<a class="row" style="color:inherit;text-decoration:none;grid-template-columns:1fr" href="${esc(n.link)}" target="_blank" rel="noopener"><span>${esc(n.title)}<span class="soft cut">${[n.source,day(n.day),T[n.tone]].filter(Boolean).map(esc).join(" · ")}</span></span></a>`).join("")}</div>`;
-  return h?h+`<p class="soft" style="margin-top:8px">Events and news don't affect the score.${nw.length?" Tone is a simple word check and can be wrong.":""}</p>`:""}
+  return h?h+`<p class="soft" style="margin-top:8px">Events and news don't affect the score, but serious ones can trigger a practice sale.${nw.length?" Tone is a simple word check and can be wrong.":""}</p>`:""}
 function about(){open(`<div class="top"><b style="font-size:20px">How this works</b><button class="round" data-close aria-label="Close">✕</button></div>
   <p>Every weekday evening, this app scores large US companies and builds a sample portfolio from the best ones.</p>
   <div class="note mixed"><b>It can't predict prices</b>High scores can and do lose money. This is for research, not financial advice.</div>
-  <h2>What the words mean</h2><div class="card">${[["Score","0 to 100, compared with companies in the same sector. 50 is average."],["Top 10%","Among the best scores in its sector, with a rising price and at most one warning."],["Index fund","One fund that owns a whole market, such as the S&P 500. It's the benchmark to beat."],["Past test","Replays history to see how these rules would have done."],["Live test","Locks in real picks each month and follows them from there."],["Bad year, good year","From thousands of random replays of past prices. They show risk, not direction."]].map(x=>`<div class="row" style="grid-template-columns:1fr"><span><b>${esc(x[0])}</b><span class="soft" style="display:block">${esc(x[1])}</span></span></div>`).join("")}</div>
+  <h2>What the words mean</h2><div class="card">${[["Score","0 to 100, compared with companies in the same sector. 50 is average."],["Top 10%","Among the best scores in its sector, with a rising price and at most one warning."],["Index fund","One fund that owns a whole market, such as the S&P 500. It's the benchmark to beat."],["Practice","A pretend portfolio that buys and sells by fixed rules, so you can see if they work."],["Past test","Replays history to see how these rules would have done."],["Live test","Locks in real picks each month and follows them from there."],["Bad year, good year","From thousands of random replays of past prices. They show risk, not direction."]].map(x=>`<div class="row" style="grid-template-columns:1fr"><span><b>${esc(x[0])}</b><span class="soft" style="display:block">${esc(x[1])}</span></span></div>`).join("")}</div>
   <p class="soft" style="margin-top:14px">${D.sec?"Company figures come from SEC filings, with Yahoo filling gaps.":"Company figures come from Yahoo."} Prices and headlines come from Yahoo. Last updated ${new Date(D.built).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"})}.</p>`)}
 function open(h){lastFocus=document.activeElement;$("#in").innerHTML=h;$("#sheet").showModal();$("#sheet").scrollTop=0;history.pushState({sheet:1},"")}
 const shut=()=>{if(history.state?.sheet)history.back();else $("#sheet").close()};
 
-const PAGES={picks,all:companies,ind:industries,test:()=>live?track():test()};
+const PAGES={picks,sim,all:companies,ind:industries,test:()=>live?track():test()};
 function draw(top){
   $("#title").textContent=TABS[tab][0];$("#main").innerHTML=PAGES[tab]();
   $("#nav").innerHTML=Object.entries(TABS).map(([k,[l,p]])=>`<button data-go="${k}"${k===tab?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${l}</button>`).join("");
-  const b=D.views[view].backtest;if(tab==="picks")fan();if(tab==="test"&&b&&!live)chart($("#chart"),b.dates,b.curves.map((c,i)=>({...c,c:COL[i]})),v=>usd(v));
+  const b=D.views[view].backtest;if(tab==="picks")fan();if($("#simchart")){const h=D.practice.history;chart($("#simchart"),h.map(x=>x[0]),[{name:"Practice portfolio",v:h.map(x=>x[1]),c:COL[0]},{name:"S&P 500 fund",v:h.map(x=>x[2]),c:COL[2]}],v=>usd(v))}if(tab==="test"&&b&&!live)chart($("#chart"),b.dates,b.curves.map((c,i)=>({...c,c:COL[i]})),v=>usd(v));
   if(top)scrollTo(0,0)}
 document.addEventListener("click",e=>{
   if(e.target===$("#sheet"))return shut();
@@ -207,6 +224,7 @@ document.addEventListener("click",e=>{
   else if(d.live){live=d.live==="1";draw()}
   else if("hello"in d){store.set("hello","1");draw(true)}
   else if("allpicks"in d){allPicks=true;$("#hold").innerHTML=holds(D.views[view])}
+  else if("allbuys"in d){allBuys=true;const y=scrollY;draw();scrollTo(0,y)}
   else if("allind"in d){allInd=true;const y=scrollY;draw();scrollTo(0,y)}
   else if("flag"in d){flag=d.flag;shown=40;draw()}
   else if(d.star){const m=mine(),on=m.includes(d.star);store.set("mine",JSON.stringify(on?m.filter(x=>x!==d.star):[...m,d.star]));b.setAttribute("aria-pressed",!on);b.textContent=on?"☆ Add to my list":"★ On my list";if($("#list"))$("#list").innerHTML=list()}
@@ -225,7 +243,7 @@ document.addEventListener("toggle",e=>{const k=e.target.dataset?.fold;if(!k)retu
 document.addEventListener("focusout",e=>{if(e.target.id==="amt")e.target.value=amount.toLocaleString("en-US")});
 $("#sheet").addEventListener("cancel",e=>{e.preventDefault();shut()});
 addEventListener("popstate",()=>{if($("#sheet").open){$("#sheet").close();lastFocus?.focus?.({preventScroll:true})}});
-let w=innerWidth;addEventListener("resize",()=>{if(D&&innerWidth!==w){w=innerWidth;if(tab==="test"||tab==="picks")draw()}});
+let w=innerWidth;addEventListener("resize",()=>{if(D&&innerWidth!==w){w=innerWidth;if(tab!=="all")draw()}});
 
 async function load(){
   try{const r=await fetch("data.json",{cache:"no-cache"});if(!r.ok)throw 0;const d=await r.json();

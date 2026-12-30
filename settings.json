@@ -7,5 +7,15 @@
   "most_in_one_stock_percent": 8,
   "most_in_one_sector_percent": 20,
   "years_of_history": 10,
-  "trading_cost_basis_points": 10
+  "trading_cost_basis_points": 10,
+  "practice_rules": {
+    "buy_rank": 90,
+    "sell_rank": 65,
+    "shock_ratio": 2.0,
+    "shock_fall": -0.10,
+    "news_count": 4,
+    "news_tone": -3,
+    "news_fall": -0.03,
+    "cooldown_days": 30
+  }
 }

@@ -21,7 +21,7 @@ SEVERE = {"Past financial statements can't be relied on", "Said a financial repo
 class Limits:
     slots: int = 22
     buy_rank: float = 90        # buy: score in the top 10% of its sector
-    sell_rank: float = 50       # sell: score out of the top half of its sector
+    sell_rank: float = 65       # sell: score out of the top 35% of its sector (tested on 2011-2019)
     shock_ratio: float = 2.0    # sell: downward swings at least double the stock's normal...
     shock_fall: float = -0.10   # ...and 10+ points behind the market over a month
     news_count: int = 4         # sell: at least 4 headlines in a week,
@@ -217,7 +217,7 @@ def signals(px, table, severe, news, lim: Limits, state: dict) -> dict:
             s, why = ("sell", bad[1]) if bad else ("hold", f"Its score is still in the top {100 - lim.sell_rank:.0f}% of its sector, with no warning signs.")
         elif t in state["blocked"]:
             s, why = "wait", f"Sold recently on a warning sign. The rules won't buy it back before {state['blocked'][t]}."
-        elif bad:
+        elif bad and bad[0] != "score":
             s, why = "avoid", bad[1]
         elif ranks[t] < lim.buy_rank:
             s, why = "wait", f"Its score isn't in the top {100 - lim.buy_rank:.0f}% of its sector."
