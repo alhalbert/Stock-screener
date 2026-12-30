@@ -1,0 +1,148 @@
+{
+ "date": "2026-12-30",
+ "signals": [
+  [
+   "Last month's losers bounce back",
+   1.676,
+   -0.31
+  ],
+  [
+   "Executives buying shares",
+   1.539,
+   0.376
+  ],
+  [
+   "Sales growth",
+   0.681,
+   -0.772
+  ],
+  [
+   "Profit jump in latest report",
+   0.642,
+   -0.432
+  ],
+  [
+   "Free-cash-flow yield",
+   0.641,
+   0.534
+  ],
+  [
+   "No SEC trouble reports",
+   0.577,
+   0.36
+  ],
+  [
+   "Profit backed by cash",
+   0.558,
+   0.719
+  ],
+  [
+   "Share buybacks",
+   0.436,
+   2.496
+  ],
+  [
+   "Return on assets",
+   0.392,
+   -0.91
+  ],
+  [
+   "12-month momentum",
+   0.36,
+   -0.349
+  ],
+  [
+   "Return on equity",
+   0.344,
+   -0.142
+  ],
+  [
+   "No sudden price spikes",
+   0.241,
+   -0.782
+  ],
+  [
+   "Mild drops",
+   0.066,
+   -0.967
+  ],
+  [
+   "Gross profitability",
+   -0.113,
+   -0.609
+  ],
+  [
+   "Stable leadership",
+   -0.139,
+   1.162
+  ],
+  [
+   "Good reaction to earnings news",
+   -0.288,
+   0.461
+  ],
+  [
+   "6-month momentum",
+   -0.34,
+   -0.402
+  ],
+  [
+   "Profit margin",
+   -0.443,
+   -0.969
+  ],
+  [
+   "Near 1-year high",
+   -0.493,
+   -0.271
+  ],
+  [
+   "Low volatility",
+   -0.6,
+   -0.844
+  ],
+  [
+   "Above 200-day average",
+   -0.639,
+   -0.16
+  ],
+  [
+   "Net insider buying",
+   -0.733,
+   0.676
+  ],
+  [
+   "Earnings growth",
+   -0.859,
+   -0.749
+  ],
+  [
+   "Earnings yield",
+   -0.912,
+   0.92
+  ],
+  [
+   "Slow asset growth",
+   -0.985,
+   0.102
+  ],
+  [
+   "Low debt",
+   -1.754,
+   -0.375
+  ],
+  [
+   "Good past returns this month",
+   -2.544,
+   -0.729
+  ]
+ ],
+ "combos": 15,
+ "choose": "2014 to 2019",
+ "check": "January 2020 to December 2026",
+ "winner": "Decision trees, 22 stocks",
+ "mine": 0.107,
+ "spy": 0.142,
+ "peer": 0.139,
+ "luck": 0.52
+}

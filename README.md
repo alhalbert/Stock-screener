@@ -34,6 +34,17 @@ Once SEC filings are on, the first portfolio of each month is saved in `saved_pi
 If an update fails, the phone keeps showing the last good one. Yahoo sometimes blocks
 shared servers like GitHub's; if a run fails for that reason, run it again later.
 
+## What was tried to beat the market
+
+`research/experiment.py` tested 27 signals and 15 strategies, including SEC news events,
+insider trades, price patterns and two pattern-learning models. The rules were fixed
+before seeing results: choose on 2014-2019, then check the winner once from 2020.
+**Nothing passed.** The winner made 10.7% a year against 14.2% for SPY, so the scoring
+was left alone. To repeat it: **Actions > Research experiment > Run workflow**. The years
+from 2020 have now been looked at, so a new idea needs fresh data to be a fair test.
+
+`news_log/` records headline tone daily so it can be tested when there's enough history.
+
 ## Run it on a computer
 
 1. Install Python 3.11 or newer from python.org. On Windows, tick "Add Python to PATH".

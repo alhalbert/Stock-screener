@@ -68,6 +68,7 @@ const day=s=>new Date(s+"T12:00:00").toLocaleDateString("en-US",{month:"short",d
 const store={get(k,d){try{return localStorage.getItem("ss-"+k)??d}catch{return d}},set(k,v){try{localStorage.setItem("ss-"+k,v)}catch{}}};
 const TABS={picks:["Picks","M4 6h16M4 12h16M4 18h10"],all:["Companies","M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M21 21l-5-5"],ind:["Industries","M5 20V10M12 20V4M19 20v-7"],test:["Backtest","M3 17l6-6 4 4 8-9"],track:["Track record","M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18"]};
 let D,by={},tab=TABS[location.hash.slice(1)]?location.hash.slice(1):"picks",view=store.get("view","all"),amount=+store.get("amount",10000)||10000;
+let share=store.get("share","100");if(!["100","75","50","25"].includes(share))share="100";
 let q="",sector="",flag="",shown=40,group="industry",lastFocus;
 const views=()=>`<div class="seg" role="group" aria-label="Where to pick from">${Object.entries(D.views).map(([k,v])=>`<button data-view="${k}" aria-pressed="${k===view}">${esc(v.label)}</button>`).join("")}</div>`;
 const bar=(l,v,max,txt)=>`<div class="bar"><span class="cut">${esc(l)}</span><span><i style="width:${Math.max(0,v/max*100)}%"></i></span><span>${txt}</span></div>`;
@@ -79,10 +80,23 @@ function picks(){
   const m=Object.entries(mix).sort((a,b)=>b[1]-a[1]),b=v.backtest;
   return views()+(b?`<button class="note ${b.level}" data-go="test"><b>${HEAD[b.level]}</b>${esc(b.text)}</button>`:"")+notes()+
   `<div class="field"><label for="amt">Example amount</label><div class="money"><span>$</span><input id="amt" inputmode="numeric" value="${amount.toLocaleString("en-US")}"></div></div>
+  <p class="soft">Share in these picks. The rest goes in the ${esc(v.fund)} index fund.</p>
+  <div class="seg" role="group" aria-label="Share in these picks">${["100","75","50","25"].map(s=>`<button data-share="${s}" aria-pressed="${s===share}">${s}%</button>`).join("")}</div>
   <div class="card" id="hold">${holds(v)}</div>
   <p class="soft" style="margin-top:8px">${v.holdings.length} stocks from ${v.choices} scored.${v.cash>.005?` Your limits leave ${pct(v.cash)} in cash.`:""} Tap one for details.</p>
+  <h2>What a year could look like</h2><div id="outlook">${outlook(v)}</div>
   <h2>Sector mix</h2><div class="card pad">${m.map(([s,w])=>bar(s,w,m[0][1],pct(w))).join("")}</div>`}
-const holds=v=>v.holdings.map(([t,w])=>{const c=by[t];return`<button class="row" data-co="${esc(t)}"><span><b>${esc(t)}</b><span class="soft cut">${esc(c.n)}</span></span><span class="r"><b>${usd(w*amount)}</b><span class="soft cut">${pct(w,1)} · score ${Math.round(c.score)}</span></span></button>`}).join("");
+function outlook(v){const o=v.outlook[share],e=k=>o.bands[k].at(-1)*amount,odds=x=>x<.01?"under 1%":Math.round(x*100)+"%";
+  return`<div class="card pad"><div id="fan"></div></div><div class="card" style="margin-top:10px">${[["Middle half of outcomes",usd(e(25))+" to "+usd(e(75))],["Chance of losing money",odds(o.loss)],["Chance of falling 20% or more at some point",odds(o.drop20)],[`Chance of trailing ${v.fund} by 5 points or more`,odds(o.behind5)],[`Chance of beating ${v.fund} by 5 points or more`,odds(o.ahead5)]].map(x=>`<div class="row"><span>${esc(x[0])}</span><b>${x[1]}</b></div>`).join("")}</div>
+  <p class="soft" style="margin-top:8px">From 5,000 random replays of the past 10 years. This shows risk; it isn't a forecast. It assumes the picks and the fund both average ${pct(D.average_return)} a year, because testing found no edge.</p>`}
+function fan(){const el=$("#fan");if(!el)return;const b=D.views[view].outlook[share].bands,W=Math.max(260,el.clientWidth),H=200,R=58,T=8,B=22,g=k=>b[k].map(x=>x*amount);
+  if(!amount){el.innerHTML='<p class="soft">Enter an amount to see the range.</p>';return}
+  const lo=Math.min(...g("5")),hi=Math.max(...g("95")),x=i=>i/12*(W-R),y=v=>T+(hi-v)/(hi-lo)*(H-B-T),line=a=>a.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(""),area=(a,c)=>line(g(c))+[...g(a)].map((v,i)=>[v,i]).reverse().map(([v,i])=>"L"+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("")+"Z";
+  const end=[["95","Good"],["50","Middle"],["5","Bad"]];
+  el.innerHTML=`<div class="legend"><div><i style="background:var(--blue)"></i>Middle outcome<b>${usd(g("50")[12])}</b></div><div><i style="background:var(--blue);opacity:.4;height:10px"></i>Middle half of outcomes</div><div><i style="background:var(--blue);opacity:.16;height:10px"></i>9 in 10 outcomes</div></div>
+  <svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="After a year, 9 in 10 outcomes fall between ${usd(g("5")[12])} and ${usd(g("95")[12])}"><path d="${area("5","95")}" fill="var(--blue)" opacity=".16"/><path d="${area("25","75")}" fill="var(--blue)" opacity=".28"/><line x1="0" x2="${W-R}" y1="${y(amount)}" y2="${y(amount)}" stroke="var(--soft)" stroke-dasharray="3 4"/><path d="${line(g("50"))}" fill="none" stroke="var(--blue)" stroke-width="2"/>
+  ${end.map(([k])=>`<text x="${W}" y="${y(g(k)[12])+(k==="95"?10:4)}" text-anchor="end">${usd(g(k)[12])}</text>`).join("")}<text x="0" y="${H-4}">Now</text><text x="${W-R}" y="${H-4}" text-anchor="end">1 year</text></svg>`}
+const holds=v=>(share==="100"?"":`<div class="row"><span><b>${esc(v.fund)}</b><span class="soft cut">Index fund</span></span><span class="r"><b>${usd((1-share/100)*amount)}</b><span class="soft cut">${100-share}%</span></span></div>`)+v.holdings.map(([t,w0])=>{const c=by[t],w=w0*share/100;return`<button class="row" data-co="${esc(t)}"><span><b>${esc(t)}</b><span class="soft cut">${esc(c.n)}</span></span><span class="r"><b>${usd(w*amount)}</b><span class="soft cut">${pct(w,1)} · score ${Math.round(c.score)}</span></span></button>`}).join("");
 function companies(){
   const secs=[...new Set(D.companies.map(c=>c.s))].sort(),o=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(l)}</option>`;
   return views()+`<input id="q" type="search" placeholder="Search company or ticker" aria-label="Search company or ticker" autocomplete="off" autocorrect="off" value="${esc(q)}">
@@ -110,7 +124,10 @@ function test(){
   <h2>Results</h2><div class="card"><table><tr><th></th><th>Per year</th><th>Worst drop</th><th>Became</th></tr>${names.map(n=>`<tr><td>${esc(n)}</td><td>${pct(b.stats[n]["Yearly return"],1)}</td><td>${pct(b.stats[n]["Worst drop"])}</td><td>${usd(b.stats[n]["$10,000 became"])}</td></tr>`).join("")}</table></div>
   <h2>Skill or luck?</h2><div class="card">${ch.map(c=>`<div class="row"><span>${esc(c[0])}<span class="soft cut">Want ${c[2]}</span></span><span class="r"><b>${c[1]}</b><span class="soft cut">${yes(c[3])}</span></span></div>`).join("")}</div>
   <h2>Do higher scores earn more?</h2><div class="card"><table><tr><th>Score group</th><th>Next month vs average</th></tr>${["Lowest 20%","Low","Middle","High","Highest 20%"].map((l,i)=>`<tr><td>${l}</td><td>${b.quintiles[i]>0?"+":""}${b.quintiles[i].toFixed(2)}%</td></tr>`).join("")}</table></div>
+  ${research()}
   <p class="soft" style="margin-top:12px">Tested: ${esc(b.tested.join(", "))}. ${day(b.dates[0])} to ${day(b.dates.at(-1))}. About ${pct(b.turnover)} of the portfolio was replaced each year, and taxes aren't included. Companies that failed or left the index are missing, which flatters the strategy and the average stock.</p>`}
+function research(){const r=D.research,w=x=>x>=2?"✓ Yes":"✗ No";return`<h2>What else was tried</h2><div class="note poor"><b>Nothing else beat the market either</b>${r.signals.length} signals and ${r.combos} strategies were tested, including SEC news events, insider trades, price patterns and pattern-learning models. The best one from ${esc(r.choose)} was then checked on later years: it made ${pct(r.mine,1)} a year against ${pct(r.spy,1)} for SPY, and ${pct(r.luck)} of random versions did as well.</div>
+  <div class="card"><details><summary>See every signal</summary><table><tr><th>Signal</th><th>Worked to 2019?</th><th>Since 2020?</th></tr>${r.signals.map(s=>`<tr><td>${esc(s[0])}</td><td>${w(s[1])}<span class="soft cut">${s[1].toFixed(1)}</span></td><td>${w(s[2])}<span class="soft cut">${s[2].toFixed(1)}</span></td></tr>`).join("")}</table><p class="soft pad">The numbers show strength. Below 2, luck is a reasonable explanation. With ${r.signals.length} signals, one or so will pass 2 by chance.</p></details></div>`}
 function track(){
   if(!D.track.length)return`<div class="note info">${D.sec?"Nothing saved yet. The first picks are saved at the next update.":"Picks are saved here once SEC filings are on, so the record uses the full scoring method."}</div>`;
   return`<p class="soft" style="margin-bottom:12px">The first All portfolio of each month is saved and never changed. This is the fairest test. Give it a year or more.</p><div class="card">${[...D.track].reverse().map(t=>{const d=t.mine-t.spy;return`<div class="row"><span><b>${day(t.date)}</b><span class="soft cut">${t.days?t.days+" days held":"Just saved"}</span></span><span class="r"><b>${pct(t.mine,1,1)}</b><span class="soft cut">S&amp;P 500 fund ${pct(t.spy,1,1)}</span>${t.days?`<span class="soft cut">${Math.abs(d)<.0005?"Even":pct(Math.abs(d),1)+(d>0?" ahead":" behind")}</span>`:""}</span></div>`}).join("")}</div>`}
@@ -141,12 +158,17 @@ function company(t){
   ${c.flag?`<div class="note ${c.flag==="Flagged"?"good":"info"}">${c.flag==="Flagged"?"Flagged: top 10% of its sector, rising, and at most one warning.":"Watch: top 25% of its sector and rising."}</div>`:""}${c.warn?`<div class="note mixed"><b>Watch out</b>${esc(c.warn)}</div>`:""}
   <div class="card pad"><div id="spark"></div></div><h2>Score by group</h2><div class="card pad">${D.groups.map((g,i)=>ok(c.g[i])?bar(g,c.g[i],100,Math.round(c.g[i])):`<div class="bar"><span>${esc(g)}</span><span class="soft">No data</span></div>`).join("")}</div>
   <h2>Key numbers</h2><div class="card"><table><tr><th></th><th>${esc(c.t)}</th><th>Sector middle</th></tr>${D.metrics.map((k,i)=>LABEL[k]?`<tr><td>${LABEL[k][0]}</td><td>${f(k,c.m[i])}</td><td>${f(k,med[i])}</td></tr>`:"").join("")}</table></div>
-  ${c.filed?`<p class="soft" style="margin-top:10px">From the SEC report filed ${day(c.filed)}.</p>`:""}`);
+  ${happened(c)}
+  ${c.filed?`<p class="soft" style="margin-top:10px">Key numbers are from the SEC report filed ${day(c.filed)}.</p>`:""}`);
   chart($("#spark"),null,[{name:"Price, adjusted for dividends",v:c.spark,c:"--blue"}],v=>usd(v,2),170)}
+function happened(c){const ev=c.ev||[],nw=c.news||[],T={1:"Positive wording","-1":"Negative wording",0:""};let h="";
+  if(ev.length||c.move)h+=`<h2>Company events</h2><div class="card">${c.move?`<div class="row"><span>Stock's reaction to latest results<span class="soft cut">Compared with the market, ${day(c.move[0])}</span></span><b>${pct(c.move[1],1,1)}</b></div>`:""}${ev.map(e=>`<div class="row"><span>${e[1]==="trouble"?"⚠ ":""}${esc(e[2])}</span><span class="soft">${day(e[0])}</span></div>`).join("")}${c.cik?`<a class="row" style="font-weight:600" href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${+c.cik}&type=8-K" target="_blank" rel="noopener">Read the reports on SEC.gov</a>`:""}</div>`;
+  if(nw.length)h+=`<h2>In the news</h2><div class="card">${nw.map(n=>`<a class="row" style="color:inherit;text-decoration:none;grid-template-columns:1fr" href="${esc(n.link)}" target="_blank" rel="noopener"><span>${esc(n.title)}<span class="soft cut">${[n.source,day(n.day),T[n.tone]].filter(Boolean).map(esc).join(" · ")}</span></span></a>`).join("")}</div>`;
+  return h?h+`<p class="soft" style="margin-top:8px">Events and news don't affect the score.${nw.length?" Tone is a simple word check and can be wrong.":""}</p>`:""}
 function about(){open(`<div class="top"><b style="font-size:20px">How this works</b><button class="round" data-close aria-label="Close">✕</button></div>
   <p>Every weekday after the market closes, this app scores large US companies on ${esc(D.groups.join(", ").toLowerCase())}. It then builds a portfolio spread across sectors.</p>
   <p><b>It doesn't predict prices.</b> High scores can and do lose money. This is a research tool, not financial advice, and it never places trades.</p>
-  <ul><li><b>Backtest</b> replays history using only what was known at the time.</li><li><b>Track record</b> follows real picks saved in advance.</li><li>Changing settings until the backtest looks great makes it meaningless.</li></ul>
+  <ul><li><b>Backtest</b> replays history using only what was known at the time.</li><li><b>Monte Carlo</b> ranges show how good or bad a year could be. They don't say which way it will go.</li><li><b>Track record</b> follows real picks saved in advance.</li><li>Changing settings until the backtest looks great makes it meaningless.</li></ul>
   <p>${D.sec?"Financials come from SEC filings, with Yahoo filling gaps.":"Financials come from Yahoo."} Prices come from Yahoo.</p><p class="soft">Last updated ${new Date(D.built).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"})}.</p>`)}
 function open(h){lastFocus=document.activeElement;$("#in").innerHTML=h;$("#sheet").showModal();$("#sheet").scrollTop=0;history.pushState({sheet:1},"")}
 const shut=()=>{if(history.state?.sheet)history.back();else $("#sheet").close()};
@@ -155,13 +177,14 @@ const PAGES={picks,all:companies,ind:industries,test,track};
 function draw(top){
   $("#title").textContent=TABS[tab][0];$("#main").innerHTML=PAGES[tab]();
   $("#nav").innerHTML=Object.entries(TABS).map(([k,[l,p]])=>`<button data-go="${k}"${k===tab?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${l==="Track record"?"Track":l}</button>`).join("");
-  const b=D.views[view].backtest;if(tab==="test"&&b)chart($("#chart"),b.dates,b.curves.map((c,i)=>({...c,c:COL[i]})),v=>usd(v));
+  const b=D.views[view].backtest;if(tab==="picks")fan();if(tab==="test"&&b)chart($("#chart"),b.dates,b.curves.map((c,i)=>({...c,c:COL[i]})),v=>usd(v));
   if(top)scrollTo(0,0)}
 document.addEventListener("click",e=>{
   if(e.target===$("#sheet"))return shut();
   const b=e.target.closest("button");if(!b||!D)return;const d=b.dataset;
   if(d.go){tab=d.go;history.replaceState(null,"","#"+tab);draw(true)}
   else if(d.view){view=d.view;store.set("view",view);shown=40;draw()}
+  else if(d.share){share=d.share;store.set("share",share);const y=scrollY;draw();scrollTo(0,y)}
   else if(d.group){group=d.group;draw()}
   else if(d.co)company(d.co);
   else if("more"in d){shown+=60;$("#list").innerHTML=list()}
@@ -170,11 +193,11 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{const t=e.target;
   if(t.id==="q"){q=t.value;shown=40;$("#list").innerHTML=list()}
   if(t.id==="sec"||t.id==="flag"){if(t.id==="sec")sector=t.value;else flag=t.value;shown=40;$("#list").innerHTML=list()}
-  if(t.id==="amt"){amount=Math.min(1e9,+t.value.replace(/[^\d]/g,"")||0);store.set("amount",amount);$("#hold").innerHTML=holds(D.views[view])}});
+  if(t.id==="amt"){amount=Math.min(1e9,+t.value.replace(/[^\d]/g,"")||0);store.set("amount",amount);$("#hold").innerHTML=holds(D.views[view]);const o=$("#outlook");o.innerHTML=outlook(D.views[view]);fan()}});
 document.addEventListener("focusout",e=>{if(e.target.id==="amt")e.target.value=amount.toLocaleString("en-US")});
 $("#sheet").addEventListener("cancel",e=>{e.preventDefault();shut()});
 addEventListener("popstate",()=>{if($("#sheet").open){$("#sheet").close();lastFocus?.focus?.({preventScroll:true})}});
-let w=innerWidth;addEventListener("resize",()=>{if(D&&innerWidth!==w){w=innerWidth;if(tab==="test")draw()}});
+let w=innerWidth;addEventListener("resize",()=>{if(D&&innerWidth!==w){w=innerWidth;if(tab==="test"||tab==="picks")draw()}});
 
 async function load(){
   try{const r=await fetch("data.json",{cache:"no-cache"});if(!r.ok)throw 0;const d=await r.json();

@@ -14,7 +14,10 @@ import pandas as pd
 
 import edgar as G
 import engine as E
+import headlines as H
 import industry as I
+import montecarlo as M
+import signals as S
 
 SITE = E.HERE / "site"
 VIEWS = {"all": ("All", [E.SP, E.NDX, E.DOW]), "sp": ("S&P 500", [E.SP]),
@@ -108,6 +111,29 @@ def main():
         "spark": [float(f"{v:.4g}") if v == v else None for v in weekly[t]],
     } for t, r in full.iterrows()]
 
+    events, moves = {}, {}
+    if use_sec:
+        try:
+            since = f"{asof - pd.Timedelta(days=365):%Y-%m-%d}"
+            ciks = G.load_ciks(uni[uni.index.isin(full.index)], G.Sec(email))
+            ev = S.load_events(ciks, email, log, since)
+            moves = S.reaction_table(ev, px).drop_duplicates("ticker", keep="last").set_index("ticker")
+            for t, d in ev[ev["day"] > asof - pd.Timedelta(days=180)].iloc[::-1].groupby("ticker"):
+                events[t] = [[f"{x.day:%Y-%m-%d}", x.kind, x.what] for x in d.head(6).itertuples()]
+            for c in companies:
+                c["ev"] = events.get(c["t"], [])
+                c["cik"] = int(ciks[c["t"]]) if c["t"] in ciks else None
+                c["move"] = [f"{moves.at[c['t'], 'known']:%Y-%m-%d}", moves.at[c["t"], "move"]] if c["t"] in moves.index else None
+        except Exception as exc:
+            notes.append(f"Company events couldn't be loaded today. {exc}")
+    try:
+        news = H.load(full["name"], log)
+        for c in companies:
+            c["news"] = [{k: x[k] for k in ("title", "link", "source", "day", "tone")} for x in news.get(c["t"], [])[:3]]
+        record_news(news)
+    except Exception as exc:
+        notes.append(f"Headlines couldn't be loaded today. {exc}")
+
     views = {}
     for key, (label, markets) in VIEWS.items():
         chosen = E.in_markets(uni, markets)
@@ -118,6 +144,9 @@ def main():
             keep_picks(port, asof)
         view = {"label": label, "choices": len(table), "holdings": [[t, w] for t, w in port["weight"].items()],
                 "cash": max(0.0, 1 - port["weight"].sum())}
+        view["fund"] = E.benchmark_for(markets)
+        view["outlook"] = {str(s): M.simulate(port["weight"] / port["weight"].sum(), px, view["fund"], s / 100)
+                           for s in (100, 75, 50, 25)}
         try:
             view["backtest"] = shrink(E.backtest(
                 px, uni, weights, fit, cost, progress=log, pick_from=chosen,
@@ -143,7 +172,8 @@ def main():
         "medians": {s: [d[m].median() for m in metrics] for s, d in full.groupby("sector")},
         "companies": companies, "views": views, "industries": industries,
         "forecasts": outlook.astype(object).where(outlook.notna(), None).to_dict("records"),
-        "typical": I.TYPICAL,
+        "typical": I.TYPICAL, "average_return": M.AVERAGE_RETURN,
+        "research": json.loads((E.HERE / "research" / "results.json").read_text(encoding="utf-8")),
         "track": track.rename(columns={"Saved on": "date", "Days": "days", "Your picks": "mine",
                                        "S&P 500 fund": "spy"})[["date", "days", "mine", "spy"]].to_dict("records")
         if len(track) else [],
@@ -167,6 +197,21 @@ def main():
                 print(f"  vs {name}: {d['extra_per_year']:+.1%}, t {d['t_stat']:.1f}, "
                       f"halves {d['first_half']:+.1%} / {d['second_half']:+.1%}")
         print("  Holds:", ", ".join(f"{t} {w:.1%}" for t, w in v["holdings"]))
+
+
+def record_news(news):
+    """One line per company per day, so headline tone can be tested once there's enough history."""
+    day = E._today()
+    folder = E.HERE / "news_log"
+    folder.mkdir(exist_ok=True)
+    path = folder / f"{day[:7]}.csv"
+    rows = pd.DataFrame([(day, t, len(x), sum(i["tone"] for i in x)) for t, x in news.items() if x],
+                        columns=["day", "ticker", "headlines", "tone"])
+    if path.exists():
+        old = pd.read_csv(path, keep_default_na=False)
+        rows = pd.concat([old[old["day"] != day], rows])
+    rows.to_csv(path, index=False)
+    print(f"Recorded headline tone for {len(rows[rows['day'] == day])} companies")
 
 
 def keep_picks(port, asof):

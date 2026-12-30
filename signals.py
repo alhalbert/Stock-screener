@@ -21,7 +21,9 @@ SUBMISSIONS = "https://data.sec.gov/submissions/{}"
 INSIDERS = "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{}q{}_form345.zip"
 # 8-K items that signal trouble: delisting notice, restructuring, write-down,
 # auditor change, and "don't rely on our past financial statements".
-TROUBLE = ("3.01", "2.05", "2.06", "4.01", "4.02")
+TROUBLE = {"3.01": "Notice about its stock listing", "2.05": "Restructuring or layoffs",
+           "2.06": "Wrote down the value of assets", "4.01": "Changed its auditor",
+           "4.02": "Past financial statements can't be relied on"}
 
 
 # ------------------------------------------------------------------ SEC event reports
@@ -31,19 +33,20 @@ def _events_from(block: dict) -> list:
         if form.startswith("8-K"):
             got = [i.strip() for i in (items or "").split(",")]
             if "2.02" in got:
-                out.append([day, "earnings"])
-            if any(i in TROUBLE for i in got):
-                out.append([day, "trouble"])
+                out.append([day, "earnings", "Reported results"])
+            for i in got:
+                if i in TROUBLE:
+                    out.append([day, "trouble", TROUBLE[i]])
             if "5.02" in got:
-                out.append([day, "people"])
+                out.append([day, "people", "Change in executives or directors"])
         elif form.startswith("NT 10"):
-            out.append([day, "trouble"])         # told the SEC its report will be late
+            out.append([day, "trouble", "Said a financial report would be late"])
     return out
 
 
 def load_events(ciks: pd.Series, email: str, progress=None, since: str = "2009-06-01") -> pd.DataFrame:
     """Dates of earnings releases, trouble reports and leadership changes for each ticker."""
-    folder = E.CACHE / "events"
+    folder = E.CACHE / f"events_{since[:4]}"
     folder.mkdir(parents=True, exist_ok=True)
     sec = G.Sec(email)
 
@@ -75,7 +78,8 @@ def load_events(ciks: pd.Series, email: str, progress=None, since: str = "2009-0
             got[cik] = rows
             if progress:
                 progress(i / len(todo), f"Reading SEC event reports ({i} of {len(todo)})")
-    out = pd.DataFrame([(t, d, k) for t, c in ciks.items() for d, k in got[c]], columns=["ticker", "day", "kind"])
+    out = pd.DataFrame([(t, d, k, x) for t, c in ciks.items() for d, k, x in got[c]],
+                       columns=["ticker", "day", "kind", "what"])
     out["day"] = pd.to_datetime(out["day"])
     return out[out["day"] >= since].sort_values("day").reset_index(drop=True)
 
