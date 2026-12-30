@@ -1,6 +1,12 @@
 name: Research experiment
 on:
   workflow_dispatch:
+    inputs:
+      script:
+        description: Which study to run
+        type: choice
+        options: [experiment, trading_rules]
+        default: trading_rules
 permissions:
   contents: read
 concurrency:
@@ -25,7 +31,7 @@ jobs:
       - env:
           SEC_EMAIL: ${{ secrets.SEC_EMAIL }}
           PYTHONUNBUFFERED: "1"
-        run: python research/experiment.py
+        run: python "research/${{ inputs.script }}.py"
       - if: always()
         uses: actions/cache/save@v6
         with:
