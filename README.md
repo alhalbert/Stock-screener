@@ -30,7 +30,7 @@ You need a free GitHub account. You do this once.
 To change the weights or limits, edit `settings.json` in the repository. The next update
 uses them. Nasdaq companies outside the Nasdaq-100 are only in the computer app.
 
-Once SEC filings are on, the first portfolio of each month is saved in `saved_picks/` and followed on the Track tab.
+Once SEC filings are on, the first portfolio of each month is saved in `saved_picks/` and followed under **Results > Live test**.
 If an update fails, the phone keeps showing the last good one. Yahoo sometimes blocks
 shared servers like GitHub's; if a run fails for that reason, run it again later.
 
