@@ -186,6 +186,8 @@ def main():
     print(f"Done: {len(companies)} companies, prices to {asof:%Y-%m-%d}, {len(text) / 1e6:.1f} MB")
     for n in notes:
         print("Note:", n)
+    if len(track):
+        print(track.to_string(index=False))
     for v in views.values():
         b = v.get("backtest")
         print(f"\n[{v['label']}] {b['text'] if b else v['backtest_error']}")
