@@ -1,0 +1,33 @@
+name: Research experiment
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: research
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/cache/restore@v6
+        with:
+          path: cache
+          key: research-${{ github.run_id }}
+          restore-keys: |
+            research-
+            data-
+      - run: pip install -r requirements-phone.txt scikit-learn
+      - env:
+          SEC_EMAIL: ${{ secrets.SEC_EMAIL }}
+          PYTHONUNBUFFERED: "1"
+        run: python research/experiment.py
+      - if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: cache
+          key: research-${{ github.run_id }}

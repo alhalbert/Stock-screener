@@ -20,7 +20,7 @@ import engine as E
 
 FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{:010d}.json"
 TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
-VERSION = 1            # raise this when the parsing changes, so old cache files are ignored
+VERSION = 2            # raise this when the parsing changes, so old cache files are ignored
 MAX_AGE_DAYS = 7
 STALE_AFTER = 270      # days since the period ended; older than this is not "current"
 
@@ -39,7 +39,9 @@ DEBT_TOTAL = ["LongTermDebt", "LongTermDebtAndCapitalLeaseObligationsIncludingCu
 DEBT_LONG = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"]
 DEBT_SHORT = ["LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "DebtCurrent"]
 SHARES = ["WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic"]
-FLOWS = REVENUE + INCOME + CASH_FLOW + CAPEX
+GROSS = ["GrossProfit"]
+COSTS = ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"]
+FLOWS = REVENUE + INCOME + CASH_FLOW + CAPEX + GROSS + COSTS
 SHARE_COUNTS = ["CommonStockSharesOutstanding", "EntityCommonStockSharesOutstanding"]
 INSTANTS = EQUITY + ASSETS + DEBT_TOTAL + DEBT_LONG + DEBT_SHORT
 
@@ -160,6 +162,9 @@ def parse_facts(doc: dict) -> list[dict]:
             rev2 = _flow(known, REVENUE, end - 730, largest=True)[0]
         ni, ni_tag = _flow(known, INCOME, end)
         ni1 = _flow(known, [ni_tag] if ni_tag else [], end - 365)[0]
+        gross = _flow(known, GROSS, end)[0]
+        if np.isnan(gross):
+            gross = rev - _flow(known, COSTS, end)[0]
         debt = _instant(known, DEBT_TOTAL, end)
         if np.isnan(debt):
             debt = _instant(known, DEBT_LONG, end)
@@ -170,7 +175,7 @@ def parse_facts(doc: dict) -> list[dict]:
             "revenue": rev, "revenue_1y": rev1, "revenue_2y": rev2, "income": ni, "income_1y": ni1,
             "cash_flow": _flow(known, CASH_FLOW, end)[0], "capex": _flow(known, CAPEX, end)[0],
             "equity": _instant(known, EQUITY, end), "assets": _instant(known, ASSETS, end),
-            "debt": debt, "shares": _latest_shares(known, end)})
+            "debt": debt, "gross": gross, "shares": _latest_shares(known, end)})
     return rows
 
 
@@ -188,6 +193,12 @@ class Sec:
 
     def get(self, url: str):
         """Parsed JSON, or None if the SEC has no such file."""
+        return self._fetch(url, lambda r: r.json())
+
+    def get_bytes(self, url: str):
+        return self._fetch(url, lambda r: r.content)
+
+    def _fetch(self, url: str, read):
         import requests
         for attempt in range(4):
             with self.lock:
@@ -200,7 +211,7 @@ class Sec:
                 if r.status_code == 404:
                     return None
                 if r.ok:
-                    return r.json()
+                    return read(r)
             except (requests.RequestException, ValueError):
                 pass
             time.sleep(2 ** (attempt + 1))
