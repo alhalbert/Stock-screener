@@ -199,9 +199,15 @@ def update(px, table, severe, news, lim: Limits, why_buy, state=None) -> dict:
                         set(state["blocked"]) | leaving, day, risk, severe, news, lim)
         orders += [{"side": "buy", "t": t, "kind": "score", "why": why_buy(table.loc[t])} for t in buys]
         state["orders"], state["decided"] = orders, str(day.date())
-    else:
+    elif not just_closed(day):
         recheck(state, px, table, severe, news, lim)
     return state
+
+
+def just_closed(day) -> bool:
+    """Between the closing bell and the final prices, today's orders have in effect been filled."""
+    now = E._now_ny()
+    return now.date() > day.date() and now.weekday() < 5 and (16, 0) <= (now.hour, now.minute) < (16, 15)
 
 
 def recheck(state, px, table, severe, news, lim: Limits) -> None:

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://finnhub.io; base-uri 'none'; form-action 'none'">
 <title>Stock Screener</title>
 <meta name="description" content="Daily stock research, tested on history">
 <meta name="robots" content="noindex">
@@ -65,12 +66,14 @@ details[open]>summary::after{transform:rotate(-135deg);margin-top:4px}details[op
 .rr{padding:6px 0 10px}.rl{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:6px}.rl b{font-weight:600}.rl span{white-space:nowrap}
 .rb{position:relative;height:14px}.rb::before{content:"";position:absolute;inset:6px 0;background:var(--fill);border-radius:2px}.rb i{position:absolute;top:2px;bottom:2px;background:var(--blue);opacity:.35;border-radius:5px}
 .rb s{position:absolute;top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--blue);border:2px solid var(--card)}.rb u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--soft)}
+#dot{display:block;width:12px;height:12px;border-radius:50%;margin:auto;border:2px solid var(--soft)}#dot.on{background:var(--aqua);border-color:var(--aqua)}#dot.bad{background:var(--orange);border-color:var(--orange)}
+.up{color:var(--good)}.dn{color:var(--bad)}.main{width:100%;min-height:50px;border-radius:12px;background:var(--act);color:var(--bg);font-weight:700;margin-top:10px}
 .star{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:12px;background:var(--fill);font-weight:600;margin-bottom:12px}
 .star[aria-pressed=true]{background:var(--act);color:var(--bg)}ol{padding-left:22px}ol li{margin:6px 0}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
 </style></head><body>
-<header><div><h1 id="title">Picks</h1><div class="soft" id="asof">Loading…</div></div><button class="round" id="about" aria-label="How this works">?</button></header>
-<main id="main" aria-live="polite"></main><nav id="nav" aria-label="Sections"></nav><dialog id="sheet"><div class="in" id="in"></div></dialog>
+<header><div><h1 id="title">Picks</h1><div class="soft" id="asof">Loading…</div></div><div style="display:flex;gap:8px"><button class="round" id="livebtn" aria-label="Live prices"><i id="dot"></i></button><button class="round" id="about" aria-label="How this works">?</button></div></header>
+<main id="main"></main><nav id="nav" aria-label="Sections"></nav><dialog id="sheet"><div class="in" id="in"></div></dialog>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
@@ -118,7 +121,7 @@ function fan(){const el=$("#fan");if(!el)return;const b=D.views[view].outlook[sh
   el.innerHTML=`<div class="legend"><div><i style="background:var(--blue)"></i>Middle outcome<b>${usd(g("50")[12])}</b></div><div><i style="background:var(--blue);opacity:.4;height:10px"></i>Middle half of outcomes</div><div><i style="background:var(--blue);opacity:.16;height:10px"></i>9 in 10 outcomes</div></div>
   <svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="After a year, 9 in 10 outcomes fall between ${usd(g("5")[12])} and ${usd(g("95")[12])}"><path d="${area("5","95")}" fill="var(--blue)" opacity=".16"/><path d="${area("25","75")}" fill="var(--blue)" opacity=".28"/><line x1="0" x2="${W-R}" y1="${y(amount)}" y2="${y(amount)}" stroke="var(--soft)" stroke-dasharray="3 4"/><path d="${line(g("50"))}" fill="none" stroke="var(--blue)" stroke-width="2"/>
   ${end.map(([k])=>`<text x="${W}" y="${y(g(k)[12])+(k==="95"?10:4)}" text-anchor="end">${usd(g(k)[12])}</text>`).join("")}<text x="0" y="${H-4}">Now</text><text x="${W-R}" y="${H-4}" text-anchor="end">1 year</text></svg>`}
-const holds=v=>(share==="100"?"":`<div class="row"><span><b>${esc(FUND[v.fund])}</b><span class="soft cut">${esc(v.fund)}</span></span><span class="r"><b>${usd((1-share/100)*amount)}</b><span class="soft cut">${100-share}%</span></span></div>`)+v.holdings.slice(0,allPicks?99:8).map(([t,w0])=>{const c=by[t],w=w0*share/100;return`<button class="row" data-co="${esc(t)}"><span><b class="cut">${esc(c.n)}</b><span class="soft cut">${esc(t)} · ${esc(c.s)}</span></span><span class="r"><b>${usd(w*amount)}</b><span class="soft cut">${pct(w,1)}</span></span></button>`}).join("")+(v.holdings.length>8&&!allPicks?`<button class="more" style="border-top:1px solid var(--line)" data-allpicks>Show all ${v.holdings.length} companies</button>`:"");
+const holds=v=>(share==="100"?"":`<div class="row"><span><b>${esc(FUND[v.fund])}</b><span class="soft cut">${esc(v.fund)}</span></span><span class="r"><b>${usd((1-share/100)*amount)}</b><span class="soft cut">${100-share}%</span></span></div>`)+v.holdings.slice(0,allPicks?99:8).map(([t,w0])=>{const c=by[t],w=w0*share/100;return`<button class="row" data-co="${esc(t)}"><span><b class="cut">${esc(c.n)}</b><span class="soft cut">${esc(t)} · ${esc(c.s)}</span></span><span class="r"><b>${usd(w*amount)}</b><span class="soft cut">${pct(w,1)}${lv("chg",t)}</span></span></button>`}).join("")+(v.holdings.length>8&&!allPicks?`<button class="more" style="border-top:1px solid var(--line)" data-allpicks>Show all ${v.holdings.length} companies</button>`:"");
 function companies(){
   const secs=[...new Set(D.companies.map(c=>c.s))].sort();
   return`<input id="q" type="search" placeholder="Search by name or ticker" aria-label="Search by name or ticker" autocomplete="off" autocorrect="off" value="${esc(q)}">
@@ -127,7 +130,7 @@ function companies(){
 function list(){
   const s=q.trim().toLowerCase(),my=mine(),r=D.companies.filter(c=>(!sector||c.s===sector)&&(!flag||(flag==="mine"?my.includes(c.t):flag==="buy"?["buy","ready"].includes(c.sig?.s)||(c.sig?.s==="hold"&&c.sig.rank>=D.practice.limits.buy_rank):c.flag===flag))&&(!s||c.t.toLowerCase().startsWith(s)||c.n.toLowerCase().includes(s)));
   if(!r.length)return flag==="mine"&&!my.length?`<div class="note info"><b>Your list is empty</b>Open any company and tap “Add to my list” to keep an eye on it. The list stays on this phone.</div>`:`<p class="soft pad">No companies match. Try a different search or filter.</p>`;
-  return`<p class="soft" style="margin-bottom:8px">${r.length} ${r.length===1?"company":"companies"}, best score first. 50 is average for its sector.</p><div class="card">${r.slice(0,shown).map(c=>`<button class="row" data-co="${esc(c.t)}"><span><b class="cut">${esc(c.n)}</b><span class="soft cut">${esc(c.t)} · ${esc(c.s)}</span></span><span class="r"><b>${Math.round(c.score)}</b><span class="soft cut">${word(c.score)}</span></span></button>`).join("")}</div>${r.length>shown?`<button class="more" data-more>Show more</button>`:""}`}
+  return`<p class="soft" style="margin-bottom:8px">${r.length} ${r.length===1?"company":"companies"}, best score first. 50 is average for its sector.</p><div class="card">${r.slice(0,shown).map(c=>`<button class="row" data-co="${esc(c.t)}"><span><b class="cut">${esc(c.n)}</b><span class="soft cut">${esc(c.t)} · ${esc(c.s)}</span></span><span class="r"><b>${Math.round(c.score)}</b><span class="soft cut">${word(c.score)}${flag==="mine"?lv("chg",c.t):""}</span></span></button>`).join("")}</div>${r.length>shown?`<button class="more" data-more>Show more</button>`:""}`}
 const feel=o=>o>=.45?"About even":o>=.3?"A stretch":"A long shot";
 // Rows of ranges on one shared scale
 function ranges(rows){const v=rows.flatMap(r=>[r.lo,r.hi,r.mid]).filter(ok),lo=Math.min(0,...v),hi=Math.max(0,...v),p=x=>(4+(x-lo)/(hi-lo||1)*92).toFixed(1)+"%";
@@ -139,7 +142,7 @@ function versus(){const V=D.versus,span=x=>`${pct(x.lo,0,1)} to ${pct(x.hi,0,1)}
   const pr=new Set([...D.practice.positions.map(x=>x[0]),...D.practice.orders.filter(o=>o.side==="buy").map(o=>o.t)]);
   let l=D.companies.filter(c=>ok(c.fc?.odds));l=gap==="mine"?l.filter(c=>pr.has(c.t)).sort((a,b)=>b.fc.up-a.fc.up):l.filter(c=>c.fc.up>0).sort((a,b)=>a.fc.odds-b.fc.odds);const n=allGaps?l.length:10;
   return`<h2 style="margin-top:4px">S&amp;P 500, one year ahead</h2><div class="card pad">${ranges(rows)}</div>
-  <h2>Analysts vs the market</h2><p class="soft" style="margin-bottom:8px">How far analysts think each stock will rise in a year, and the odds option prices give it of getting there.</p>
+  <h2>Analysts vs the market</h2><p class="soft" style="margin-bottom:8px">How far analysts think each stock will rise in a year, and the odds option prices give it of getting there. Option prices were read ${new Date(D.built).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.</p>
   <div class="chips" role="group" aria-label="Show">${[["mine","Practice stocks"],["gaps","Biggest gaps"]].map(([k,t])=>`<button data-gap="${k}" aria-pressed="${k===gap}">${t}</button>`).join("")}</div>
   ${l.length?`<div class="card">${l.slice(0,n).map(c=>`<button class="row" data-co="${esc(c.t)}"><span><b class="cut">${esc(c.n)}</b><span class="soft cut">Analysts ${pct(c.fc.up,0,1)}</span></span><span class="r"><b>${pct(c.fc.odds)} odds</b><span class="soft cut">${feel(c.fc.odds)}</span></span></button>`).join("")}${l.length>n?`<button class="more" style="border-top:1px solid var(--line)" data-allgaps>Show all ${l.length}</button>`:""}</div>`:`<div class="note info">No option prices were available for these at the last update.</div>`}
   ${fold("readvs","How to read this",`<div class="pad"><ul style="margin:0"><li><b>Analysts lean hopeful.</b> In <a href="https://ideas.repec.org/a/spr/reaccs/v18y2013i4d10.1007_s11142-012-9216-5.html" target="_blank" rel="noopener">one study of 2000 to 2009</a>, 38% of their one-year targets were met at the end of the year.</li><li><b>Option odds lean cautious,</b> because people pay extra to protect against losses.</li><li><b>Neither one knows the future.</b> A big gap means they disagree, not that one is right.</li><li>Stock ranges stretch options of a few months to a full year, so treat them as rough.</li><li>The app records both every day, so it can check later who was closer. They don't affect scores or practice trades.</li></ul></div>`)}`}
@@ -182,10 +185,11 @@ function sim(){const P=D.practice,L=P.limits,h=P.history,[,v,f]=h.at(-1),st=L.st
   const pos=P.positions.map(([t,x,c,s])=>({t,x,g:x/c-1,s})).sort((a,b)=>b.x-a.x),sells=P.orders.filter(o=>o.side==="sell"),buys=P.orders.filter(o=>o.side==="buy");
   return`<div class="note info"><b>Pretend money, real prices</b>This starts with ${usd(st)} and trades by fixed rules. It never places real trades.</div>
   <div class="card"><div class="three"><div><span class="soft">Practice</span><b>${usd(v)}</b></div><div><span class="soft">S&amp;P 500 fund</span><b>${usd(f)}</b></div><div><span class="soft">Difference</span><b>${Math.abs(d)<.0005?"Even":pct(d,1,1)}</b></div></div></div>
+  ${lv("now","SPY","div")}
   <p class="soft" style="margin-top:8px">Since ${day(P.started)}. Give it a year or more before judging.</p>
   ${h.length>5?`<div class="card pad fold"><div id="simchart"></div></div>`:""}
   <h2>Next trades</h2>${P.orders.length?`<p class="soft" style="margin-bottom:8px">Decided ${day(P.decided)}. Filled at the next closing price.</p><div class="card">${sells.map(row).join("")}${buys.slice(0,allBuys?99:5).map(row).join("")}${buys.length>5&&!allBuys?`<button class="more" style="border-top:1px solid var(--line)" data-allbuys>Show all ${buys.length} buys</button>`:""}</div>`:`<div class="note info">No trades needed. Nothing it holds has hit a selling rule.</div>`}
-  ${pos.length?`<h2>Holding now</h2><div class="card">${pos.map(p=>`<button class="row" data-co="${esc(p.t)}"><span><b class="cut">${esc(by[p.t]?.n||p.t)}</b><span class="soft cut">${esc(p.t)} · since ${day(p.s)}</span></span><span class="r"><b>${usd(p.x)}</b><span class="soft cut">${pct(p.g,1,1)}</span></span></button>`).join("")}<div class="row"><span><b>Cash</b></span><b>${usd(P.cash)}</b></div></div>`:""}
+  ${pos.length?`<h2>Holding now</h2><div class="card">${pos.map(p=>`<button class="row" data-co="${esc(p.t)}"><span><b class="cut">${esc(by[p.t]?.n||p.t)}</b><span class="soft cut">${esc(p.t)} · since ${day(p.s)}</span></span><span class="r"><b>${usd(p.x)}</b><span class="soft cut">${pct(p.g,1,1)}${lv("chg",p.t)}</span></span></button>`).join("")}<div class="row"><span><b>Cash</b></span><b>${usd(P.cash)}</b></div></div>`:""}
   <h2>More</h2>${P.trades.length?fold("trades",`Past trades (${P.count})`,[...P.trades].reverse().map(t=>`<div class="row"><span><b>${t.side==="buy"?"Bought":"Sold"} ${esc(by[t.t]?.n||t.t)}</b><span class="soft" style="display:block">${esc(t.why)}</span></span><span class="r"><b>${usd(t.amount)}</b><span class="soft cut">${ok(t.gain)?pct(t.gain,1,1)+" · ":""}${day(t.day).replace(/, \d+$/,"")}</span></span></div>`).join("")):""}
   ${fold("rules","When it buys and sells",`<div class="pad"><p><b>It buys when</b></p><ul><li>The score is in the top ${100-L.buy_rank}% of its sector</li><li>The price is above its 200-day average</li><li>No selling rule applies, and there's an open place (${L.slots} in all)</li></ul><p><b>It sells when any of these happens</b></p><ul><li><b>Score:</b> it falls out of the top ${100-L.sell_rank}% of its sector</li><li><b>Risk:</b> downward swings reach ${L.shock_ratio} times normal and it trails the market by ${Math.round(-L.shock_fall*100)} points in a month</li><li><b>News:</b> at least ${L.news_count} headlines in a week, bad ones outnumber good by ${-L.news_tone} or more, and it trails the market by ${Math.round(-L.news_fall*100)} points</li><li><b>SEC report:</b> it says a financial report will be late, or past statements can't be relied on</li></ul><p class="soft" style="margin:0">After a risk, news or SEC sale, it waits ${L.cooldown_days} days before buying back.</p></div>`)}
   ${fold("ruletest","Do these rules work?",`<div class="pad"><p>Not proven. On 2011 to 2019, selling less often made 14.2% a year against 13.1% for the S&amp;P 500 fund. From 2020 it made 7.9% against 14.0%.</p><p>Adding the risk rule cost 0.4 points a year in the first period and added 5 in the second, so it may just be luck.</p><p class="soft" style="margin:0">The headline rule can't be tested on the past, because there's no free headline history. Its tone check is a simple word count and can be wrong.</p></div>`)}`}
@@ -215,12 +219,14 @@ const LABEL={roe:["Return on equity",0],profit_margin:["Profit margin",0],debt_t
 function company(t){
   const c=by[t],med=D.medians[c.s],f=(k,x)=>k==="debt_to_equity"?(ok(x)?x.toFixed(0)+"%":"n/a"):pct(x,LABEL[k][1]);
   open(`<div class="top"><div style="min-width:0"><b style="font-size:20px" class="cut">${esc(c.n)}</b><span class="soft">${esc(c.t)} · ${esc(c.i||c.s)}</span></div><button class="round" data-close aria-label="Close">✕</button></div>
-  <div class="pair"><div><div class="big">${Math.round(c.score)}</div><span class="soft">Score out of 100</span></div><div><div class="big">${ok(c.price)?usd(c.price,2):"n/a"}</div><span class="soft">Close, ${day(D.asof)}</span></div></div>
+  <div class="pair"><div><div class="big">${Math.round(c.score)}</div><span class="soft">Score out of 100</span></div><div><div class="big">${lv("big",t)}</div><span class="soft">${lv("when",t)}</span></div></div>
+  ${lv("swing",t,"div")}
   <button class="star" data-star="${esc(t)}" aria-pressed="${mine().includes(t)}">${mine().includes(t)?"★ On my list":"☆ Add to my list"}</button>
   ${c.sig?`<div class="note ${SIG[c.sig.s][1]}"><b>${SIG[c.sig.s][0]}</b>${esc(c.sig.why)}<span class="soft" style="display:block;color:inherit;opacity:.85;margin-top:4px">From the practice rules, not advice.</span></div>`:""}  <div class="note info">${why(c)}</div>${c.warn?`<div class="note mixed"><b>Watch out</b>${esc(c.warn)}</div>`:""}
   <div class="card pad"><div id="spark"></div></div><h2>How it scored</h2><p class="soft" style="margin-bottom:8px">Compared with others in ${esc(c.s)}. 50 is average.</p><div class="card pad" style="padding-top:5px;padding-bottom:5px">${D.groups.map((g,i)=>`<div class="grp"><div class="bar"><span>${esc(ASK[g]?.[0]||g)}</span><span class="track">${ok(c.g[i])?`<i style="width:${c.g[i]}%"></i>`:""}</span><span>${ok(c.g[i])?Math.round(c.g[i]):"–"}</span></div><span class="soft">${ok(c.g[i])?ASK[g]?.[1]||"":"No data"}</span></div>`).join("")}</div>
   ${fcBox(c)}${analysts(c)}${happened(c)}
   <h2>More</h2>${checks(c)}${fold("nums","Key numbers",`<table><tr><th></th><th>${esc(c.t)}</th><th>Typical in sector</th></tr>${D.metrics.map((k,i)=>LABEL[k]?`<tr><td>${LABEL[k][0]}</td><td>${f(k,c.m[i])}</td><td>${f(k,med[i])}</td></tr>`:"").join("")}</table>${c.filed?`<p class="soft pad" style="margin:0">From the SEC report filed ${day(c.filed)}.</p>`:""}`)}`);
+  openCo=t;tick();
   chart($("#spark"),null,[{name:"Price, adjusted for dividends",v:c.spark,c:"--blue"}],v=>usd(v,2),170)}
 function why(c){const a=D.groups.map((g,i)=>[(ASK[g]?.[0]||g).toLowerCase(),c.g[i]]).filter(x=>ok(x[1])).sort((x,y)=>y[1]-x[1]),up=a.filter(x=>x[1]>=60).slice(0,2),dn=a.filter(x=>x[1]<=40).slice(-2).reverse(),j=l=>l.map(x=>x[0]).join(" and ");
   return`<b>${word(c.score)} for its sector${c.flag?` (${TAG[c.flag].toLowerCase()})`:""}</b>${up.length?`Stands out for ${esc(j(up))}. `:"Nothing stands out. "}${dn.length?`Weaker on ${esc(j(dn))}.`:""}`}
@@ -231,10 +237,54 @@ function happened(c){const ev=c.ev||[],nw=c.news||[],T={1:"Positive wording","-1
 function about(){open(`<div class="top"><b style="font-size:20px">How this works</b><button class="round" data-close aria-label="Close">✕</button></div>
   <p>Every weekday evening, this app scores large US companies and builds a sample portfolio from the best ones.</p>
   <div class="note mixed"><b>It can't predict prices</b>High scores can and do lose money. This is for research, not financial advice.</div>
-  <h2>What the words mean</h2><div class="card">${[["Score","0 to 100, compared with companies in the same sector. 50 is average."],["Top 10%","Among the best scores in its sector, with a rising price and at most one warning."],["Index fund","One fund that owns a whole market, such as the S&P 500. It's the benchmark to beat."],["Practice","A pretend portfolio that buys and sells by fixed rules, so you can see if they work."],["Odds","What option prices say about the chance of reaching a price. A market guess, not a promise."],["Past test","Replays history to see how these rules would have done."],["Live test","Locks in real picks each month and follows them from there."],["Bad year, good year","From thousands of random replays of past prices. They show risk, not direction."]].map(x=>`<div class="row" style="grid-template-columns:1fr"><span><b>${esc(x[0])}</b><span class="soft" style="display:block">${esc(x[1])}</span></span></div>`).join("")}</div>
+  <h2>What the words mean</h2><div class="card">${[["Score","0 to 100, compared with companies in the same sector. 50 is average."],["Top 10%","Among the best scores in its sector, with a rising price and at most one warning."],["Index fund","One fund that owns a whole market, such as the S&P 500. It's the benchmark to beat."],["Practice","A pretend portfolio that buys and sells by fixed rules, so you can see if they work."],["Odds","What option prices say about the chance of reaching a price. A market guess, not a promise."],["Live prices","Optional. Tap the dot at the top and add a free Finnhub key."],["Past test","Replays history to see how these rules would have done."],["Live test","Locks in real picks each month and follows them from there."],["Bad year, good year","From thousands of random replays of past prices. They show risk, not direction."]].map(x=>`<div class="row" style="grid-template-columns:1fr"><span><b>${esc(x[0])}</b><span class="soft" style="display:block">${esc(x[1])}</span></span></div>`).join("")}</div>
   <p class="soft" style="margin-top:14px">${D.sec?"Company figures come from SEC filings, with Yahoo filling gaps.":"Company figures come from Yahoo."} Prices and headlines come from Yahoo. Last updated ${new Date(D.built).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"})}.</p>`)}
 function open(h){lastFocus=document.activeElement;$("#in").innerHTML=h;$("#sheet").showModal();$("#sheet").scrollTop=0;history.pushState({sheet:1},"")}
-const shut=()=>{if(history.state?.sheet)history.back();else $("#sheet").close()};
+const shut=()=>{openCo="";if(history.state?.sheet)history.back();else $("#sheet").close()};
+
+// ---------- live prices: straight from this phone to Finnhub, using the owner's own free key
+const LV={},NY=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"});
+let key=store.get("key",""),liveBad="",pauseTo=0,openCo="",busy=false;
+const inHours=()=>{const p=Object.fromEntries(NY.formatToParts(new Date()).map(x=>[x.type,x.value])),m=+p.hour*60+ +p.minute;return!["Sat","Sun"].includes(p.weekday)&&m>=565&&m<=965};
+const clock=t=>{const d=new Date(t*1000),o={timeZone:"America/New_York",hour:"numeric",minute:"2-digit"};return(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"America/New_York"})+", ")+d.toLocaleTimeString("en-US",o)+" ET"};
+const fresh=q=>Date.now()/1000-q.t<900&&inHours();
+const chg=q=>`<span class="${q.dp>=0?"up":"dn"}">${pct(q.dp/100,1,1)} today</span>`;
+// Today's high-to-low range against what this stock normally covers in a full day
+function swing(t){const q=LV[t],i=D.metrics.indexOf("vol_1y"),v=by[t]?.m[i];if(!q||!ok(v)||!v)return null;return(Math.max(q.h,q.pc)-Math.min(q.l,q.pc))/q.pc/(1.67*v/Math.sqrt(252))}
+const FMT={
+  chg:t=>LV[t]?" · "+chg(LV[t]):"",
+  big:t=>LV[t]?usd(LV[t].c,2):ok(by[t].price)?usd(by[t].price,2):"n/a",
+  when:t=>LV[t]?`${chg(LV[t])}<br>${fresh(LV[t])?"Live, ":"Last trade, "}${clock(LV[t].t)}`:`Close, ${day(D.asof)}`,
+  swing:t=>{const s=swing(t),q=LV[t];if(s===null)return"";const w=s>=2?"Much bigger than normal":s>=1.3?"Bigger than normal":s>=.7?"About normal":"Quiet so far";return`<div class="card" style="margin-bottom:12px"><div class="row"><span>Today's price swing<span class="soft cut">${usd(q.l,2)} to ${usd(q.h,2)}</span></span><span class="r"><b>${s.toFixed(1)}x normal</b><span class="soft cut">${w}</span></span></div></div>`},
+  now:()=>nowBox()};
+const lv=(k,t,tag="span")=>`<${tag} data-lv="${k}" data-t="${esc(t)}">${FMT[k](t)}</${tag}>`;
+function nowBox(){const P=D.practice;if(!P.positions.length||!key)return"";const got=P.positions.filter(p=>LV[p[0]]&&by[p[0]]?.price),s=LV.SPY,b=D.fund_close?.SPY;if(!s||!b||got.length<P.positions.length*.9)return`<p class="soft" style="margin-top:8px">Getting live prices…</p>`;
+  const v=P.cash+P.positions.reduce((a,[t,x])=>a+x*(LV[t]&&by[t]?.price?LV[t].c/by[t].price:1),0),l=P.history.at(-1),f=l[2]*s.c/b;
+  return`<div class="card fold"><div class="row"><span><b>Right now</b><span class="soft cut">Estimate, ${fresh(s)?"live":"last trade"} ${clock(s.t)}</span></span><span class="r"><b>${usd(v)}</b><span class="soft cut">Fund ${usd(f)}</span></span></div></div>`}
+function wanted(){const P=D.practice,l=[];if(openCo)l.push([openCo,10]);
+  if(tab==="picks")D.views[view].holdings.slice(0,allPicks?99:8).forEach(x=>l.push([x[0],60]));
+  if(tab==="sim"){l.push(["SPY",60]);P.positions.forEach(x=>l.push([x[0],60]));P.orders.slice(0,12).forEach(o=>l.push([o.t,90]))}
+  if(tab==="all"&&flag==="mine")mine().slice(0,30).forEach(t=>l.push([t,60]));
+  const slow=inHours()?1:15;return l.filter(([t,s])=>!LV[t]||Date.now()-LV[t].at>s*1000*slow).filter(([t])=>!(LV["!"+t]>Date.now())).map(x=>x[0])}
+async function ask(t,k=key){const r=await fetch("https://finnhub.io/api/v1/quote?symbol="+encodeURIComponent(t.replace("-","."))+"&token="+encodeURIComponent(k),{cache:"no-store",referrerPolicy:"no-referrer",credentials:"omit"});
+  if(r.status===401||r.status===403)throw"key";if(r.status===429)throw"limit";if(!r.ok)throw"net";const q=await r.json();return q&&q.c>0&&q.pc>0?{c:q.c,h:q.h||q.c,l:q.l||q.c,pc:q.pc,dp:(q.c/q.pc-1)*100,t:q.t,at:Date.now()}:null}
+const dot=()=>{const d=$("#dot");d.className=liveBad?"bad":key?"on":"";$("#livebtn").setAttribute("aria-label",liveBad?"Live prices have a problem":key?"Live prices are on":"Live prices are off")};
+const paint=t=>document.querySelectorAll("[data-lv]").forEach(e=>{if(e.dataset.t===t||e.dataset.lv==="now"){const h=FMT[e.dataset.lv](e.dataset.t);if(e.innerHTML!==h)e.innerHTML=h}});
+async function tick(){if(!key||!D||busy||document.hidden||Date.now()<pauseTo)return;const t=wanted()[0];if(!t)return;busy=true;
+  try{const q=await ask(t);if(q){LV[t]=q;paint(t)}else LV["!"+t]=Date.now()+36e5;if(liveBad){liveBad="";dot()}}
+  catch(e){if(e==="key"){liveBad="Finnhub didn't accept this key. Check it and save it again.";pauseTo=Infinity}else if(e==="limit"){pauseTo=Date.now()+6e4}else{liveBad="Can't reach Finnhub right now. It will keep trying.";pauseTo=Date.now()+3e4}dot()}
+  busy=false}
+setInterval(tick,1300);
+function liveSheet(msg=""){open(`<div class="top"><b style="font-size:20px">Live prices</b><button class="round" data-close aria-label="Close">✕</button></div>
+  ${msg||liveBad?`<div class="note ${liveBad?"poor":"good"}">${esc(liveBad||msg)}</div>`:key?`<div class="note good"><b>Live prices are on</b>They appear on Picks, Practice, My list and company pages.</div>`:""}
+  ${key?`<button class="star" data-offkey>Turn off and remove the key</button>`:`<ol><li>Get a free key at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a>.</li><li>Paste it here and tap Turn on.</li></ol>`}
+  <label for="keybox" style="font-weight:600;display:block;margin:14px 0 6px">${key?"Replace the key":"Your Finnhub key"}</label><input id="keybox" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste your key"><button class="main" data-savekey>Turn on</button>
+  <p class="soft" style="margin-top:14px">The key is saved only on this phone and sent only to Finnhub. Don't share it. Scores and practice trades still use closing prices.</p>`)}
+async function saveKey(){const b=$("[data-savekey]"),k=$("#keybox").value.trim();if(!/^[A-Za-z0-9_-]{10,80}$/.test(k)){liveBad="";return note("That doesn't look like a Finnhub key. Copy it again from your Finnhub dashboard.")}
+  b.disabled=true;b.textContent="Checking…";try{const q=await ask("SPY",k);if(q)LV.SPY=q;key=k;store.set("key",k);liveBad="";pauseTo=0;dot();shutThen(()=>{draw();liveSheet("Live prices are on.")})}
+  catch(e){b.disabled=false;b.textContent="Turn on";note(e==="key"?"Finnhub didn't accept this key. Copy it again from your Finnhub dashboard.":e==="limit"?"Finnhub's limit was reached. Wait a minute and try again.":"Couldn't reach Finnhub. Check your connection and try again.")}}
+function note(t){let n=$("#keynote");if(!n){n=document.createElement("div");n.id="keynote";n.className="note poor";n.style.marginTop="10px";n.setAttribute("role","alert");$("[data-savekey]").after(n)}n.textContent=t}
+const shutThen=f=>{if(!$("#sheet").open)return f();addEventListener("popstate",()=>setTimeout(f,0),{once:true});shut()};
 
 const PAGES={picks,sim,all:companies,ind:industries,test:()=>live?track():test()};
 function draw(top){
@@ -261,7 +311,10 @@ document.addEventListener("click",e=>{
   else if(d.co)company(d.co);
   else if("more"in d){shown+=60;$("#list").innerHTML=list()}
   else if("close"in d)shut();
-  else if(b.id==="about")about()});
+  else if(b.id==="about")about();
+  else if(b.id==="livebtn")liveSheet();
+  else if("savekey"in d)saveKey();
+  else if("offkey"in d){key="";liveBad="";store.set("key","");for(const k in LV)delete LV[k];dot();shutThen(draw)}});
 document.addEventListener("input",e=>{const t=e.target;
   if(t.id==="q"){q=t.value;shown=40;$("#list").innerHTML=list()}
   if(t.id==="sec"){sector=t.value;shown=40;$("#list").innerHTML=list()}
@@ -269,7 +322,7 @@ document.addEventListener("input",e=>{const t=e.target;
 document.addEventListener("toggle",e=>{const k=e.target.dataset?.fold;if(!k)return;if(e.target.open){opened.add(k);if(k==="fan")fan()}else opened.delete(k)},true);
 document.addEventListener("focusout",e=>{if(e.target.id==="amt")e.target.value=amount.toLocaleString("en-US")});
 $("#sheet").addEventListener("cancel",e=>{e.preventDefault();shut()});
-addEventListener("popstate",()=>{if($("#sheet").open){$("#sheet").close();lastFocus?.focus?.({preventScroll:true})}});
+addEventListener("popstate",()=>{openCo="";if($("#sheet").open){$("#sheet").close();lastFocus?.focus?.({preventScroll:true})}});
 let w=innerWidth;addEventListener("resize",()=>{if(D&&innerWidth!==w){w=innerWidth;if(tab!=="all")draw()}});
 
 async function load(){
@@ -278,6 +331,6 @@ async function load(){
     const old=(Date.now()-new Date(D.asof+"T21:00:00Z"))/864e5;
     $("#asof").textContent=`Prices as of ${day(D.asof)}${old>5?". Updates may have stopped":""}`;if(!$("#sheet").open)draw()}
   catch{if(!D){$("#asof").textContent="";$("#main").innerHTML=`<div class="note info"><b>Couldn't load the data</b>Check your connection. If you just set this up, wait for the first update to finish.</div><button class="more" onclick="load()">Try again</button>`}}}
-load();document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+dot();load();document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();tick()}});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>

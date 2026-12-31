@@ -34,6 +34,13 @@ Once SEC filings are on, the first portfolio of each month is saved in `saved_pi
 If an update fails, the phone keeps showing the last good one. Yahoo sometimes blocks
 shared servers like GitHub's; if a run fails for that reason, run it again later.
 
+## Live prices
+
+Tap the dot at the top of the phone app and paste a free key from finnhub.io. The key is
+saved only on your phone and sent only to Finnhub; never put it in this repository. Live
+prices are for display: scores and practice trades use closing prices. News and option
+prices refresh a few times on trading days, though GitHub's timer often runs late.
+
 ## The practice portfolio
 
 The Practice tab trades $10,000 of pretend money by fixed rules, with a reason for each

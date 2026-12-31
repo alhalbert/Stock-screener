@@ -214,7 +214,7 @@ def main():
         "medians": {s: [d[m].median() for m in metrics] for s, d in full.groupby("sector")},
         "companies": companies, "views": views, "industries": industries,
         "forecasts": outlook.astype(object).where(outlook.notna(), None).to_dict("records"),
-        "versus": outlook_vs,
+        "versus": outlook_vs, "fund_close": {f: market["close"].at[asof, f] for f in E.FUND_NAMES if f in market["close"]},
         "practice": {"started": state["started"], "decided": state["decided"], "cash": state["cash"],
                      "positions": [[t, x["value"], x["cost"], x["since"]] for t, x in state["positions"].items()],
                      "orders": state["orders"], "trades": state["trades"][-60:], "count": len(state["trades"]),

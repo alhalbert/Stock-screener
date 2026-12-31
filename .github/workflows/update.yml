@@ -3,6 +3,8 @@ name: Update stock app
 on:
   workflow_dispatch:            # the "Run workflow" button
   schedule:
+    - cron: "7 16 * * 1-5"      # during the trading day: fresh news and option prices
+    - cron: "7 19 * * 1-5"
     - cron: "37 22 * * 1-5"     # weekdays, after the US market closes
 
 permissions:
