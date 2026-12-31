@@ -1,150 +1,332 @@
 {
  "started": "2026-12-30",
- "last": "2026-12-30",
- "decided": "2026-12-30",
- "cash": 10000.0,
- "positions": {},
- "orders": [
+ "last": "2026-12-31",
+ "decided": "2026-12-31",
+ "cash": 0.0,
+ "positions": {
+  "NUE": {
+   "value": 454.0909090909091,
+   "cost": 454.54545454545456,
+   "since": "2026-12-31"
+  },
+  "PSX": {
+   "value": 454.0909090909091,
+   "cost": 454.54545454545456,
+   "since": "2026-12-31"
+  },
+  "SPG": {
+   "value": 454.0909090909092,
+   "cost": 454.5454545454546,
+   "since": "2026-12-31"
+  },
+  "YUM": {
+   "value": 454.0909090909092,
+   "cost": 454.5454545454546,
+   "since": "2026-12-31"
+  },
+  "EXPD": {
+   "value": 454.0909090909092,
+   "cost": 454.5454545454546,
+   "since": "2026-12-31"
+  },
+  "EVRG": {
+   "value": 454.0909090909091,
+   "cost": 454.54545454545456,
+   "since": "2026-12-31"
+  },
+  "V": {
+   "value": 454.0909090909091,
+   "cost": 454.54545454545456,
+   "since": "2026-12-31"
+  },
+  "REGN": {
+   "value": 454.0909090909091,
+   "cost": 454.54545454545456,
+   "since": "2026-12-31"
+  },
+  "MO": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "NTAP": {
+   "value": 454.090909090909,
+   "cost": 454.54545454545445,
+   "since": "2026-12-31"
+  },
+  "META": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "APA": {
+   "value": 454.0909090909091,
+   "cost": 454.54545454545456,
+   "since": "2026-12-31"
+  },
+  "HAS": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "TRV": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "ALL": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "EG": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "HST": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "KO": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "TGT": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "FAST": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "HPQ": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  },
+  "LMT": {
+   "value": 454.09090909090907,
+   "cost": 454.5454545454545,
+   "since": "2026-12-31"
+  }
+ },
+ "orders": [],
+ "blocked": {},
+ "trades": [
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "NUE",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Materials, strongest on price trend and growth. Its price is rising and it has no warning signs."
+   "amount": 454.54545454545456,
+   "gain": null,
+   "why": "Its score is in the top 10% of Materials, strongest on price trend and growth. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "PSX",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Energy, strongest on industry trend and price trend. Its price is rising and it has no warning signs."
+   "amount": 454.54545454545456,
+   "gain": null,
+   "why": "Its score is in the top 10% of Energy, strongest on industry trend and price trend. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "SPG",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Real Estate, strongest on price trend and stability. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454546,
+   "gain": null,
+   "why": "Its score is in the top 10% of Real Estate, strongest on price trend and stability. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "YUM",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Consumer Discretionary, strongest on quality and stability. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454546,
+   "gain": null,
+   "why": "Its score is in the top 10% of Consumer Discretionary, strongest on quality and stability. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "EXPD",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Industrials, strongest on price trend and growth. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454546,
+   "gain": null,
+   "why": "Its score is in the top 10% of Industrials, strongest on price trend and growth. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "EVRG",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Utilities, strongest on stability and price trend. Its price is rising and it has no warning signs."
+   "amount": 454.54545454545456,
+   "gain": null,
+   "why": "Its score is in the top 10% of Utilities, strongest on stability and price trend. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "V",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Financials, strongest on quality and price trend. Its price is rising and it has no warning signs."
+   "amount": 454.54545454545456,
+   "gain": null,
+   "why": "Its score is in the top 10% of Financials, strongest on quality and price trend. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "REGN",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Health Care, strongest on price trend and quality. Its price is rising and it has no warning signs."
+   "amount": 454.54545454545456,
+   "gain": null,
+   "why": "Its score is in the top 10% of Health Care, strongest on price trend and quality. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "MO",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Consumer Staples, strongest on quality and value. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Consumer Staples, strongest on quality and value. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "NTAP",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Information Technology, strongest on industry trend and price trend. Its price is rising and it has no warning signs."
+   "amount": 454.54545454545445,
+   "gain": null,
+   "why": "Its score is in the top 10% of Information Technology, strongest on industry trend and price trend. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "META",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Communication Services, strongest on forecasts and growth. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Communication Services, strongest on forecasts and growth. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "APA",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Energy, strongest on value and price trend. Its price is rising and it has no warning signs."
+   "amount": 454.54545454545456,
+   "gain": null,
+   "why": "Its score is in the top 10% of Energy, strongest on value and price trend. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "HAS",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Consumer Discretionary, strongest on price trend and growth. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Consumer Discretionary, strongest on price trend and growth. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "TRV",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Financials, strongest on stability and price trend. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Financials, strongest on stability and price trend. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "ALL",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Financials, strongest on value and price trend. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Financials, strongest on value and price trend. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "EG",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Financials, strongest on value and stability. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Financials, strongest on value and stability. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "HST",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Real Estate, strongest on value and price trend. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Real Estate, strongest on value and price trend. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "KO",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Consumer Staples, strongest on stability and price trend. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Consumer Staples, strongest on stability and price trend. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "TGT",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Consumer Staples, strongest on price trend and value. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Consumer Staples, strongest on price trend and value. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "FAST",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Industrials, strongest on stability and quality. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Industrials, strongest on stability and quality. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "HPQ",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Information Technology, strongest on value and industry trend. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Information Technology, strongest on value and industry trend. Its price is rising and it has no warning signs.",
+   "kind": "score"
   },
   {
+   "day": "2026-12-31",
    "side": "buy",
    "t": "LMT",
-   "kind": "score",
-   "why": "Its score is in the top 10% of Industrials, strongest on price trend and value. Its price is rising and it has no warning signs."
+   "amount": 454.5454545454545,
+   "gain": null,
+   "why": "Its score is in the top 10% of Industrials, strongest on price trend and value. Its price is rising and it has no warning signs.",
+   "kind": "score"
   }
  ],
- "blocked": {},
- "trades": [],
  "history": [
   [
    "2026-12-30",
    10000.0,
    10000.0
+  ],
+  [
+   "2026-12-31",
+   9990.0,
+   9915.022925514873
   ]
  ]
 }
