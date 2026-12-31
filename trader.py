@@ -199,7 +199,22 @@ def update(px, table, severe, news, lim: Limits, why_buy, state=None) -> dict:
                         set(state["blocked"]) | leaving, day, risk, severe, news, lim)
         orders += [{"side": "buy", "t": t, "kind": "score", "why": why_buy(table.loc[t])} for t in buys]
         state["orders"], state["decided"] = orders, str(day.date())
+    else:
+        recheck(state, px, table, severe, news, lim)
     return state
+
+
+def recheck(state, px, table, severe, news, lim: Limits) -> None:
+    """Run again before orders fill: fresh bad news can cancel a buy or add a sale. It never adds buys."""
+    day = px.index[-1]
+    risk = risk_tables(px.iloc[-300:])
+    ranks = table.groupby("sector")["score"].rank(pct=True) * 100
+    flagged = lambda t: (g := sell_reason(t, day, ranks.get(t, np.nan), risk, severe, news, lim)) and g[0] in ("news", "report") and g
+    state["orders"] = [o for o in state["orders"] if o["side"] == "sell" or not flagged(o["t"])]
+    selling = {o["t"] for o in state["orders"] if o["side"] == "sell"}
+    for t in state["positions"]:
+        if t not in selling and (g := flagged(t)):
+            state["orders"].append({"side": "sell", "t": t, "kind": g[0], "why": g[1]})
 
 
 def signals(px, table, severe, news, lim: Limits, state: dict) -> dict:

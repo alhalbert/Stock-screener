@@ -236,6 +236,13 @@ def main():
         print("  next close:", o["side"], o["t"], "-", o["why"])
     for t in [t for t, x in says.items() if x["s"] == "avoid"][:15]:
         print("  avoid:", t, "-", says[t]["why"])
+    since = f"{pd.Timestamp(E._today()) - pd.Timedelta(days=7):%Y-%m-%d}"
+    week = {t: [x for x in v if x["day"] >= since] for t, v in news.items()}
+    tone = pd.Series({t: sum(x["tone"] for x in v) for t, v in week.items() if v}, dtype=float).sort_values()
+    held = set(state["positions"]) | {o["t"] for o in state["orders"]}
+    print(f"News, past 7 days: {len(tone)} companies, {int((tone > 0).sum())} leaning good, {int((tone < 0).sum())} leaning bad")
+    for t in dict.fromkeys([*tone.index[:8], *tone.index[::-1][:8], *[t for t in tone.index if t in held]]):
+        print(f"  {'*' if t in held else ' '}{t} {tone[t]:+.0f} of {len(week[t])}:", " | ".join(f"[{x['tone']:+d} {x['day'][5:]}] {x['title'][:90]}" for x in week[t][:3]))
     if len(track):
         print(track.to_string(index=False))
     for v in views.values():
