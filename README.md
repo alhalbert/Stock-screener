@@ -54,7 +54,8 @@ before seeing results: choose on 2014-2019, then check the winner once from 2020
 was left alone. To repeat it: **Actions > Research experiment > Run workflow**. The years
 from 2020 have now been looked at, so a new idea needs fresh data to be a fair test.
 
-`news_log/` and `estimates_log/` record headline tone and analyst forecast changes daily,
+`news_log/` and `forecast_log/` record headline tone, analyst forecasts and option-implied
+volatility daily (`estimates_log/` holds the first days of forecasts),
 so they can be tested when there's enough history.
 
 ## Run it on a computer

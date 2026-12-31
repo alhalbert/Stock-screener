@@ -26,7 +26,8 @@ def read(trend, revisions, row: str = "+1y") -> dict | None:
         return None
     # A percentage change means little when the starting forecast is a loss or near zero.
     change = lambda old: now / old - 1 if old > 0.05 else np.nan
-    return {"eps": now, "d30": change(m1), "d90": change(m3),
+    this_year = _cell(trend, "0y", "current")
+    return {"eps": now, "growth": now / this_year - 1 if this_year > 0.05 else np.nan, "d30": change(m1), "d90": change(m3),
             "up": _cell(revisions, row, "upLast30days"), "down": _cell(revisions, row, "downLast30days")}
 
 

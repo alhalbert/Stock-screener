@@ -15,6 +15,7 @@ import pandas as pd
 import edgar as G
 import engine as E
 import estimates as A
+import forecast as F
 import headlines as H
 import industry as I
 import montecarlo as M
@@ -163,8 +164,8 @@ def main():
         est = A.load(full.index, log)
         for c in companies:
             c["est"] = est.get(c["t"])
-        record("estimates_log", pd.DataFrame([{"day": E._today(), "ticker": t, **x} for t, x in est.items()]))
     except Exception as exc:
+        est = {}
         notes.append(f"Analyst forecasts couldn't be loaded today. {exc}")
 
     limits = practice_limits()
@@ -173,6 +174,7 @@ def main():
     says = T.signals(px, full, severe, news, limits, state)
     for c in companies:
         c["sig"] = says[c["t"]]
+    outlook_vs = compare_forecasts(uni, full, market["close"].loc[asof], companies, est, state, px, notes)
 
     views = {}
     for key, (label, markets) in VIEWS.items():
@@ -212,6 +214,7 @@ def main():
         "medians": {s: [d[m].median() for m in metrics] for s, d in full.groupby("sector")},
         "companies": companies, "views": views, "industries": industries,
         "forecasts": outlook.astype(object).where(outlook.notna(), None).to_dict("records"),
+        "versus": outlook_vs,
         "practice": {"started": state["started"], "decided": state["decided"], "cash": state["cash"],
                      "positions": [[t, x["value"], x["cost"], x["since"]] for t, x in state["positions"].items()],
                      "orders": state["orders"], "trades": state["trades"][-60:], "count": len(state["trades"]),
@@ -258,6 +261,55 @@ def main():
         print("  Holds:", ", ".join(f"{t} {w:.1%}" for t, w in v["holdings"]))
 
 
+def compare_forecasts(uni, full, close, companies, est, state, px, notes) -> dict:
+    """Analysts' targets beside the range and odds that option prices imply."""
+    in_sp = full.index.isin(uni.index[uni[E.SP]])
+    target = full["analyst_target"] if "analyst_target" in full else pd.Series(float("nan"), full.index)
+    up = target / close.reindex(full.index) - 1
+    up = up.where(up.between(-0.9, 3))
+    practice = [*state["positions"], *(o["t"] for o in state["orders"] if o["side"] == "buy")]
+    names = ["SPY", *practice, *full.index[full["flag"] == "Flagged"],
+             *full["market_cap"].sort_values(ascending=False).index[:60]]
+    try:
+        vols, rate = F.load(names, progress=log), F.short_rate()
+    except Exception as exc:
+        vols, rate = {}, 0.04
+        notes.append(f"Option prices couldn't be loaded today. {exc}")
+
+    # Price paid per dollar of next year's forecast profit. S&P members only: others may report in other currencies.
+    eps = pd.Series({t: x["eps"] for t, x in est.items()}, dtype=float).reindex(full.index)
+    pe = (close.reindex(full.index) / eps).where((eps > 0) & in_sp)
+    pe = pe.where(pe.between(2, 300))
+    growth = pd.Series({t: x["growth"] for t, x in est.items()}, dtype=float).reindex(full.index)
+    growth = growth.where(growth.between(-0.9, 3) & in_sp)
+    pe_mid, gr_mid = pe.groupby(full["sector"]).transform("median"), growth.groupby(full["sector"]).transform("median")
+    for c in companies:
+        t = c["t"]
+        v = vols.get(t)
+        c["fc"] = {"target": target[t], "up": up[t], "n": full.at[t, "analysts"] if "analysts" in full else None, "iv": v,
+                   "pe": pe[t], "pe_mid": pe_mid[t], "gr": growth[t], "gr_mid": gr_mid[t]}
+        if v:
+            c["fc"].update(F.market_view(v, rate))
+            if pd.notna(up[t]):
+                c["fc"]["odds"] = F.odds_above(up[t], v, rate)
+    record("forecast_log", pd.DataFrame([
+        {"day": E._today(), "ticker": c["t"], "price": close[c["t"]], "target": c["fc"]["target"], "vol": c["fc"]["iv"],
+         **{k: (est.get(c["t"]) or {}).get(k) for k in ("eps", "growth", "d30", "d90", "up", "down")}} for c in companies]))
+
+    has = in_sp & up.notna() & full["market_cap"].notna()
+    w = full.loc[has, "market_cap"]
+    r = px[E.BENCHMARK].dropna()
+    years = r.pct_change(E.YEAR).dropna()
+    out = {"analysts": float((up[has] * w).sum() / w.sum()) if has.any() else None, "covered": int(has.sum()), "rate": rate,
+           "options": F.market_view(vols["SPY"], rate) if "SPY" in vols else None, "count": len(vols) - ("SPY" in vols),
+           "past": {"lo": years.quantile(0.05), "mid": years.median(), "hi": years.quantile(0.95), "years": round(len(r) / E.YEAR)}}
+    print(f"Forecasts: analysts {out['analysts']}, options {out['options']}, past {out['past']}, options for {out['count']}, rate {rate:.3f}")
+    show = sorted((c for c in companies if c["fc"].get("odds") is not None), key=lambda c: c["fc"]["odds"])
+    for c in [*show[:6], *show[-4:]]:
+        print(f"  {c['t']}: target {c['fc']['up']:+.0%}, market odds {c['fc']['odds']:.0%}, volatility {c['fc']['iv']:.0%}")
+    return out
+
+
 def record_news(news):
     """One line per company per day, so headline tone can be tested once there's enough history."""
     day = E._today()
@@ -275,7 +327,9 @@ def record(folder, rows):
     path.parent.mkdir(exist_ok=True)
     today = len(rows)
     if path.exists():
-        old = pd.read_csv(path, keep_default_na=False, na_values={"d30": [""], "d90": [""], "up": [""], "down": [""]})
+        old = pd.read_csv(path, keep_default_na=False)     # "NA" could be a ticker
+        nums = old.columns.difference(["day", "ticker"])
+        old[nums] = old[nums].apply(pd.to_numeric, errors="coerce")
         rows = pd.concat([old[old["day"] != day], rows])
     rows.to_csv(path, index=False, float_format="%.5g")
     print(f"{folder}: recorded {today} companies")
