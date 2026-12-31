@@ -171,16 +171,24 @@ def update(px, table, severe, news, lim: Limits, why_buy, state=None) -> dict:
                     state["blocked"][o["t"]] = str((d + pd.Timedelta(days=lim.cooldown_days)).date())
         why = {o["t"]: o["why"] for o in state["orders"] if o["side"] == "buy"}
         tradable = [t for t in why if pd.notna(px.loc[d].get(t, np.nan))]
-        for t, spend in book.buy(tradable, d):
+        bought = book.buy(tradable, d)
+        if bought and not state.get("bench"):
+            state["bench"] = str(d.date())
+        for t, spend in bought:
             state["trades"].append({"day": str(d.date()), "side": "buy", "t": t, "amount": spend, "gain": None,
                                     "why": why[t], "kind": "score"})
         state["orders"] = []
-        spy0 = filled.loc[pd.Timestamp(state["started"]):, E.BENCHMARK].iloc[0]
-        state["history"].append([str(d.date()), book.value, lim.start * filled.at[d, E.BENCHMARK] / spy0])
+        state["history"].append([str(d.date()), book.value, lim.start])
         last = d
-    # Dividend adjustments rewrite old prices slightly, so refresh the fund line each time.
-    base = filled.loc[pd.Timestamp(state["started"]):, E.BENCHMARK]
-    state["history"] = [[d, v, lim.start * base.asof(pd.Timestamp(d)) / base.iloc[0]] for d, v, _ in state["history"]]
+    # Compare from the day it first bought: before that it held only cash, so a falling market
+    # would look like skill. Redone each time because dividends rewrite old prices slightly.
+    if not state.get("bench"):
+        state["bench"] = next((x["day"] for x in state["trades"] if x["side"] == "buy"), None)
+    if state["bench"]:
+        first = pd.Timestamp(state["bench"])
+        base = filled.loc[first:, E.BENCHMARK]
+        state["history"] = [[d, v, lim.start * (base.asof(pd.Timestamp(d)) / base.iloc[0] if pd.Timestamp(d) > first else 1.0)]
+                            for d, v, _ in state["history"]]
     state["last"], state["cash"], state["positions"] = str(last.date()), book.cash, book.positions
 
     if state["decided"] != str(day.date()):

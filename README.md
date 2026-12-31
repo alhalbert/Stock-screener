@@ -34,6 +34,11 @@ Once SEC filings are on, the first portfolio of each month is saved in `saved_pi
 If an update fails, the phone keeps showing the last good one. Yahoo sometimes blocks
 shared servers like GitHub's; if a run fails for that reason, run it again later.
 
+## What changed between runs
+
+`history/runs.json` keeps each trading day's picks, so the app can show which companies
+came in or dropped out and why. **Results > Live test** shows the saved picks day by day.
+
 ## Live prices
 
 Tap the dot at the top of the phone app and paste a free key from finnhub.io. The key is

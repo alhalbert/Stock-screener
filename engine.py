@@ -747,6 +747,13 @@ def save_picks(portfolio: pd.DataFrame, asof: pd.Timestamp, label: str = "") -> 
     return path
 
 
+def daily_path(p: pd.DataFrame, w: pd.Series, have: list) -> list:
+    """(day, picks so far, fund so far) for up to the last 250 trading days."""
+    mine = ((p[have] / p[have].iloc[0] - 1).fillna(0) * w).sum(axis=1)
+    spy = p[BENCHMARK] / p[BENCHMARK].iloc[0] - 1 if BENCHMARK in p else mine * np.nan
+    return list(zip(p.index, mine, spy))[-250:]
+
+
 def track_picks(prices: pd.DataFrame) -> pd.DataFrame:
     """Return of each saved portfolio since its date, held untouched, versus SPY."""
     rows = []
@@ -762,6 +769,7 @@ def track_picks(prices: pd.DataFrame) -> pd.DataFrame:
         mine = float((growth.fillna(0) * w[have]).sum())
         spy = float(p[BENCHMARK].iloc[-1] / p[BENCHMARK].iloc[0] - 1) if BENCHMARK in p else np.nan
         rows.append({"Saved on": day, "Picked from": label.replace("-", " ") or "S&P 500", "Days": (p.index[-1] - p.index[0]).days,
+                     "daily": [[f"{d:%Y-%m-%d}", a, b] for d, a, b in daily_path(p, w[have], have)],
                      "Your picks": mine, "S&P 500 fund": spy, "Difference": mine - spy,
                      "Missing prices": ", ".join(sorted(set(w.index) - set(have)))})
     return pd.DataFrame(rows)

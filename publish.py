@@ -147,6 +147,10 @@ def main():
                 events[t] = [[f"{x.day:%Y-%m-%d}", x.kind, x.what] for x in d.head(6).itertuples()]
             late = ev[ev["what"].isin(T.SEVERE) & (ev["day"] > asof - pd.Timedelta(days=30))]
             severe = dict(zip(late["ticker"], late["what"]))
+            for x in late.itertuples():
+                done = filings.loc[(filings["ticker"] == x.ticker) & (filings["filed"] >= x.day), "filed"]
+                if "late" in x.what and len(done):
+                    severe[x.ticker] = f"{x.what}. It arrived {done.min():%b} {done.min().day}, but the rules wait 30 days after a notice"
             for c in companies:
                 c["ev"] = events.get(c["t"], [])
                 c["cik"] = int(ciks[c["t"]]) if c["t"] in ciks else None
@@ -214,15 +218,16 @@ def main():
         "medians": {s: [d[m].median() for m in metrics] for s, d in full.groupby("sector")},
         "companies": companies, "views": views, "industries": industries,
         "forecasts": outlook.astype(object).where(outlook.notna(), None).to_dict("records"),
+        "changes": what_changed(full, views["all"]["holdings"], f"{asof:%Y-%m-%d}", state, rules),
         "versus": outlook_vs, "fund_close": {f: market["close"].at[asof, f] for f in E.FUND_NAMES if f in market["close"]},
         "practice": {"started": state["started"], "decided": state["decided"], "cash": state["cash"],
                      "positions": [[t, x["value"], x["cost"], x["since"]] for t, x in state["positions"].items()],
                      "orders": state["orders"], "trades": state["trades"][-60:], "count": len(state["trades"]),
-                     "history": state["history"], "limits": T.describe(limits)},
+                     "history": state["history"], "bench": state["bench"], "limits": T.describe(limits)},
         "typical": I.TYPICAL, "average_return": M.AVERAGE_RETURN,
         "research": json.loads((E.HERE / "research" / "results.json").read_text(encoding="utf-8")),
         "track": track.rename(columns={"Saved on": "date", "Days": "days", "Your picks": "mine",
-                                       "S&P 500 fund": "spy"})[["date", "days", "mine", "spy"]].to_dict("records")
+                                       "S&P 500 fund": "spy"})[["date", "days", "mine", "spy", "daily"]].to_dict("records")
         if len(track) else [],
     }
     if SITE.exists():
@@ -247,7 +252,7 @@ def main():
     for t in dict.fromkeys([*tone.index[:8], *tone.index[::-1][:8], *[t for t in tone.index if t in held]]):
         print(f"  {'*' if t in held else ' '}{t} {tone[t]:+.0f} of {len(week[t])}:", " | ".join(f"[{x['tone']:+d} {x['day'][5:]}] {x['title'][:90]}" for x in week[t][:3]))
     if len(track):
-        print(track.to_string(index=False))
+        print(track.drop(columns="daily").to_string(index=False))
     for v in views.values():
         b = v.get("backtest")
         print(f"\n[{v['label']}] {b['text'] if b else v['backtest_error']}")
@@ -307,6 +312,45 @@ def compare_forecasts(uni, full, close, companies, est, state, px, notes) -> dic
     show = sorted((c for c in companies if c["fc"].get("odds") is not None), key=lambda c: c["fc"]["odds"])
     for c in [*show[:6], *show[-4:]]:
         print(f"  {c['t']}: target {c['fc']['up']:+.0%}, market odds {c['fc']['odds']:.0%}, volatility {c['fc']['iv']:.0%}")
+    return out
+
+
+def what_changed(full, holdings, day, state, rules) -> dict | None:
+    """Compare today's All picks with the last trading day's, and say why each one moved."""
+    path = E.HERE / "history" / "runs.json"
+    path.parent.mkdir(exist_ok=True)
+    runs = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    now = {t: round(w, 4) for t, w in holdings}
+    before = max((d for d in runs if d < day), default=None)
+    out = None
+    if before:
+        old, was = runs[before]["holdings"], runs[before].get("scores", {})
+        ranks = full.groupby("sector")["score"].rank(pct=True) * 100
+        score = lambda t: f"{full.at[t, 'score']:.0f}"
+        moved = lambda t: t in was and t in full.index and round(was[t]) != round(full.at[t, "score"])
+
+        def came_in(t):
+            if moved(t) and full.at[t, "score"] > was[t]:
+                return f"Its score rose from {was[t]:.0f} to {score(t)}."
+            return f"Its score of {score(t)} is now high enough to make the list."
+
+        def went_out(t):
+            if t not in full.index:
+                return "It no longer has enough data for a score."
+            if not full.at[t, "vs_200d"] > 0:
+                return "Its price fell below its 200-day average."
+            if moved(t) and full.at[t, "score"] < was[t]:
+                return f"Its score slipped from {was[t]:.0f} to {score(t)}."
+            return f"Others scored higher. It's still in the top {max(1, round(100 - ranks[t] + 0.5))}% of its sector, with a score of {score(t)}."
+
+        out = {"since": before, "kept": len(set(now) & set(old)),
+               "in": [[t, came_in(t)] for t in now if t not in old],
+               "out": [[t, went_out(t), t in state["positions"]] for t in old if t not in now]}
+        print(f"Changed since {before}: in {[x[0] for x in out['in']]}, out {[x[0] for x in out['out']]}")
+    runs[day] = {"holdings": now, "scores": {t: round(float(x), 1) for t, x in full["score"].items()}}
+    for d in sorted(runs)[:-5]:
+        runs[d].pop("scores", None)            # full scores are only needed for recent days
+    path.write_text(json.dumps({d: runs[d] for d in sorted(runs)[-500:]}, separators=(",", ":")), encoding="utf-8")
     return out
 
 
