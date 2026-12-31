@@ -13,7 +13,7 @@ import pandas as pd
 
 GOOD = set("""beat beats tops topped surge surges surged jump jumps jumped soar soars soared rally rallies gain gains
 rise rises rose climbs climbed record strong stronger upgrade upgrades upgraded raises raised boosts boosted growth
-profit wins won approval approved outperform bullish expands expansion breakthrough dividend buyback""".split())
+profit wins won approval approved outperform bullish expands expansion breakthrough buyback""".split())
 BAD = set("""miss misses missed falls fell drop drops dropped plunge plunges plunged slump slumps slumped tumble tumbles
 tumbled sinks sank slides slid loss losses weak weaker downgrade downgrades downgraded cuts cut lowers lowered lawsuit
 sues sued probe investigation recall recalls layoffs fraud warns warning bearish underperform bankruptcy delay delays
@@ -21,6 +21,23 @@ delayed halts halted fine fined breach decline declines declined""".split())
 NOT = {"not", "no", "never", "avoids", "avoid", "without", "despite"}
 SUFFIX = {"inc", "corp", "corporation", "company", "co", "the", "group", "holdings", "plc", "ltd", "class", "a", "b", "c",
           "international", "american", "united", "general", "national", "first", "and", "of", "new"}
+
+
+# Articles that aren't news about the company: "which stock" comparisons, income examples, ads.
+FILLER = re.compile(r"\bportfolio in\b|\byear-old with\b|\bvs\.?\s|\bversus\b|\bbetter (dividend |growth |value |ai |tech )*(stock|buy|bet)\b"
+                    r"|\bonly one gets\b|\bcan only pick one\b|\bone dividend stock\b|\bpassive income\b|\bper month in\b"
+                    r"|\bif you('d)? invest|\btsx\b|\bstocks (from|to buy|that)\b|\btrending stock\b", re.I)
+# Banks are often named for their opinion of someone else: "Morgan Stanley sees...".
+BROKERS = {"MS", "GS", "JPM", "WFC", "C", "BAC", "RJF", "KEY", "TFC", "PNC", "USB", "CFG", "SCHW", "JEF"}
+OPINION = re.compile(r"\b(sees|says|expects|warns|downgrade[sd]?|upgrade[sd]?|initiates|reiterates|maintains|raises|lowers|cuts|"
+                     r"forecasts|predicts|analysts?|strategists?|economists?|fed|fomc|price target|names|picks)\b", re.I)
+
+
+def judge(title: str, ticker: str) -> int | None:
+    """Tone of a headline for this company, or None if it isn't really news about it."""
+    if FILLER.search(title) or (ticker in BROKERS and OPINION.search(title)):
+        return None
+    return tone(title)
 
 
 def tone(title: str) -> int:
@@ -54,7 +71,10 @@ def parse(items: list, ticker: str, name: str, now: pd.Timestamp, days: int = 14
         if not 0 <= (now - when).total_seconds() <= days * 86400 or not about(title, ticker, name):
             continue
         seen.add(title.lower())
-        out.append({"title": title[:160], "link": link, "source": source[:40], "day": f"{when:%Y-%m-%d}", "tone": tone(title)})
+        mark = judge(title, ticker)
+        if mark is None:
+            continue
+        out.append({"title": title[:160], "link": link, "source": source[:40], "day": f"{when:%Y-%m-%d}", "tone": mark})
     return sorted(out, key=lambda x: x["day"], reverse=True)
 
 
